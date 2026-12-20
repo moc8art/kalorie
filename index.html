@@ -51,10 +51,13 @@ details{margin-top:8px}
 <div class="card"><label for="dt">Dzień</label><input id="dt" type="date">
 <label for="q">Szukaj produktu</label><input id="q" placeholder="np. jabłko, twaróg, chleb" autocomplete="off">
 <p><button class="b" id="on">Szukaj też w Open Food Facts</button> <span class="m" id="ons"></span></p>
+<p><button class="b" id="uall">Szukaj w USDA (po angielsku)</button> <span class="m" id="uas"></span></p>
+<details><summary>Klucz do bazy USDA</summary><label for="uk">Darmowy klucz API z FoodData Central. Bez niego działa limit demonstracyjny.</label><input id="uk" placeholder="DEMO_KEY"></details>
 <div class="res" id="rs"></div>
 <div id="sl" hidden><p><b id="sn"></b><br><span class="m" id="si"></span></p>
 <div class="g"><div><label for="gr">Ilość (g)</label><input id="gr" type="number" min="1" value="100"></div>
 <div><label for="ml">Posiłek</label><select id="ml"><option>Śniadanie</option><option>Obiad</option><option>Kolacja</option><option>Przekąski</option></select></div></div>
+<details><summary>Dodaj witaminy i minerały z USDA</summary><label for="uq">Nazwa po angielsku</label><input id="uq"><p><button class="b" id="us">Szukaj w USDA</button> <span class="m" id="uss"></span></p></details>
 <p><button class="b p" id="ad">Dodaj do dziennika</button></p></div></div>
 <div id="dy"></div>
 </section>
@@ -149,9 +152,9 @@ $('#pr').innerHTML=h}
 let cur=[],sel=null;
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $('#dt').value=td();$('#dt').onchange=day;
-function list(extra){const q=$('#q').value.trim().toLowerCase();cur=[...S.c.map(x=>({...x,src:'własny'})),...B,...(extra||[])].filter(x=>!q||x.n.toLowerCase().includes(q)).slice(0,14);
+function list(extra,only){const q=$('#q').value.trim().toLowerCase();cur=only?extra:[...(extra||[]),...S.c.map(x=>({...x,src:'własny'})),...B].filter(x=>x.src=='USDA'||x.src=='online'||!q||x.n.toLowerCase().includes(q)).slice(0,14);
 $('#rs').innerHTML=cur.map((x,i)=>'<button class="b" data-i="'+i+'">'+E(x.n)+' <span class="m">'+R(x.k)+' kcal/100 g, '+x.src+'</span></button>').join('')||'<p class="m">Brak wyników. Dodaj produkt w zakładce Własne produkty lub użyj wyszukiwania online.</p>';
-$('#rs').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sel=cur[+b.dataset.i];$('#sl').hidden=false;$('#sn').textContent=sel.n;$('#si').textContent='Na 100 g: '+R(sel.k)+' kcal, B '+R(sel.p,1)+' g, T '+R(sel.f,1)+' g, W '+R(sel.c,1)+' g'})}
+$('#rs').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=cur[+b.dataset.i];if(enr){enr.m={...x.m};sel=enr;enr=null;list(onl);$('#uss').textContent='Dodano z USDA: '+x.n}else{sel=x;$('#uq').value=EN[sel.n]||''}$('#sl').hidden=false;$('#sn').textContent=sel.n;$('#si').textContent='Na 100 g: '+R(sel.k)+' kcal, B '+R(sel.p,1)+' g, T '+R(sel.f,1)+' g, W '+R(sel.c,1)+' g. Witaminy i minerały: '+Object.keys(sel.m||{}).length+' z '+MIC.length})}
 let onl=[];$('#q').oninput=()=>list(onl);
 $('#on').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;$('#ons').textContent='Szukam...';
 try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=12&lc=pl&fields=product_name,brands,nutriments');
@@ -173,5 +176,64 @@ $('#cs').onclick=()=>{const n=$('#cn').value.trim(),k=+$('#ck').value;if(!n||!(k
 S.c.push({n,k,p:+$('#cp').value||0,f:+$('#cf').value||0,c:+$('#cc').value||0,fi:+$('#cfi').value||0,m});save();document.querySelectorAll('#c input').forEach(i=>i.value='');cust()};
 function cust(){$('#cl').innerHTML=S.c.length?'<div class="card"><b>Twoje produkty</b>'+S.c.map((x,i)=>'<div class="r"><span>'+E(x.n)+' <span class="m">'+R(x.k)+' kcal/100 g</span></span><button class="b x" data-x="'+i+'">Usuń</button></div>').join('')+'</div>':'';
 $('#cl').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.c.splice(+b.dataset.x,1);save();cust()})}
+const EN={};`Pierś z kurczaka, surowa;chicken breast raw
+Schab wieprzowy, surowy;pork loin raw
+Polędwica wołowa, surowa;beef tenderloin raw
+Łosoś, surowy;salmon raw
+Dorsz, surowy;cod raw
+Jajko kurze, całe;egg whole raw
+Mleko 2%;milk 2% fat
+Jogurt naturalny;yogurt plain
+Skyr naturalny;yogurt greek plain
+Twaróg półtłusty;cottage cheese
+Ser edamski;edam cheese
+Masło;butter salted
+Oliwa z oliwek;olive oil
+Chleb razowy;whole wheat bread
+Chleb pszenno-żytni;rye bread
+Bułka pszenna;wheat roll
+Płatki owsiane;oats
+Ryż biały, suchy;rice white raw
+Ryż biały, gotowany;rice white cooked
+Makaron, suchy;pasta dry
+Kasza gryczana, gotowana;buckwheat groats cooked
+Ziemniaki;potato raw
+Banan;banana raw
+Jabłko;apple raw
+Pomarańcza;orange raw
+Truskawki;strawberries raw
+Awokado;avocado raw
+Pomidor;tomato raw
+Ogórek;cucumber raw
+Marchew;carrots raw
+Brokuł;broccoli raw
+Papryka czerwona;red bell pepper raw
+Cebula;onion raw
+Sałata;lettuce
+Szpinak;spinach raw
+Ciecierzyca, gotowana;chickpeas cooked
+Tofu;tofu raw firm
+Orzechy włoskie;walnuts
+Migdały;almonds
+Masło orzechowe;peanut butter
+Cukier;sugar granulated
+Miód;honey
+Czekolada mleczna;milk chocolate`.split('\n').forEach(l=>{const[a,b]=l.split(';');EN[a]=b});
+const UM={A:'320',D:'328',E:'323',K:'430',C:'401',B1:'404',B2:'405',PP:'406',B5:'410',B6:'415',FOL:'435',B12:'418',Ca:'301',P:'305',Mg:'304',Fe:'303',Zn:'309',Cu:'312',Se:'317',Mn:'315',Kp:'306',Na:'307'};
+let enr=null;
+const ukey=()=>{try{return localStorage.getItem('kuk')||'DEMO_KEY'}catch(e){return'DEMO_KEY'}};
+try{$('#uk').value=localStorage.getItem('kuk')||''}catch(e){}
+$('#uk').onchange=()=>{try{localStorage.setItem('kuk',$('#uk').value.trim())}catch(e){}};
+async function usda(q,st){st.textContent='Szukam...';
+try{const r=await fetch('https://api.nal.usda.gov/fdc/v1/foods/search?query='+encodeURIComponent(q)+'&dataType=Foundation,SR%20Legacy&pageSize=8&api_key='+encodeURIComponent(ukey()));
+if(!r.ok)throw new Error(r.status);const j=await r.json();
+const out=(j.foods||[]).map(f=>{const v={};(f.foodNutrients||[]).forEach(n=>{v[String(n.nutrientNumber)]=n.value});
+const m={};for(const k in UM)if(v[UM[k]]>0)m[k]=v[UM[k]];
+const kc=v['208']??v['957']??v['958'];if(kc==null)return null;
+return{n:f.description,k:kc,p:v['203']||0,f:v['204']||0,c:v['205']||0,fi:v['291']||0,m,src:'USDA'}}).filter(Boolean);
+st.textContent='Znaleziono: '+out.length;return out}
+catch(e){st.textContent='Błąd USDA ('+e.message+'). Online działa tylko na własnym hostingu, a przy limicie wpisz własny klucz.';return[]}}
+$('#uall').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;enr=null;onl=await usda(q,$('#uas'));list(onl)};
+$('#us').onclick=async()=>{if(!sel)return;const q=$('#uq').value.trim();if(!q)return;const o=await usda(q,$('#uss'));if(o.length){enr=sel;cur=o;list(o,1)}};
 prof();list();
 </script></body></html>
