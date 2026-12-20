@@ -53,6 +53,7 @@ details{margin-top:8px}
 <p><button class="b" id="on">Szukaj też w Open Food Facts</button> <span class="m" id="ons"></span></p>
 <p><button class="b" id="uall">Szukaj w USDA (po angielsku)</button> <span class="m" id="uas"></span></p>
 <details><summary>Klucz do bazy USDA</summary><label for="uk">Darmowy klucz API z FoodData Central. Bez niego działa limit demonstracyjny.</label><input id="uk" placeholder="DEMO_KEY"></details>
+<p><button class="b" id="uauto">Uzupełnij witaminy i minerały dla wszystkich wbudowanych produktów</button><br><span class="m" id="uats"></span></p>
 <div class="res" id="rs"></div>
 <div id="sl" hidden><p><b id="sn"></b><br><span class="m" id="si"></span></p>
 <div class="g"><div><label for="gr">Ilość (g)</label><input id="gr" type="number" min="1" value="100"></div>
@@ -154,7 +155,7 @@ const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString
 $('#dt').value=td();$('#dt').onchange=day;
 function list(extra,only){const q=$('#q').value.trim().toLowerCase();cur=only?extra:[...(extra||[]),...S.c.map(x=>({...x,src:'własny'})),...B].filter(x=>x.src=='USDA'||x.src=='online'||!q||x.n.toLowerCase().includes(q)).slice(0,14);
 $('#rs').innerHTML=cur.map((x,i)=>'<button class="b" data-i="'+i+'">'+E(x.n)+' <span class="m">'+R(x.k)+' kcal/100 g, '+x.src+'</span></button>').join('')||'<p class="m">Brak wyników. Dodaj produkt w zakładce Własne produkty lub użyj wyszukiwania online.</p>';
-$('#rs').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=cur[+b.dataset.i];if(enr){enr.m={...x.m};sel=enr;enr=null;list(onl);$('#uss').textContent='Dodano z USDA: '+x.n}else{sel=x;$('#uq').value=EN[sel.n]||''}$('#sl').hidden=false;$('#sn').textContent=sel.n;$('#si').textContent='Na 100 g: '+R(sel.k)+' kcal, B '+R(sel.p,1)+' g, T '+R(sel.f,1)+' g, W '+R(sel.c,1)+' g. Witaminy i minerały: '+Object.keys(sel.m||{}).length+' z '+MIC.length})}
+$('#rs').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=cur[+b.dataset.i];if(enr){enr.m={...x.m};if(enr.src=='wbudowany'){S.u[enr.n]={d:x.n,m:enr.m};save()}sel=enr;enr=null;list(onl);$('#uss').textContent='Dodano z USDA: '+x.n}else{sel=x;$('#uq').value=EN[sel.n]||''}$('#sl').hidden=false;$('#sn').textContent=sel.n;$('#si').textContent='Na 100 g: '+R(sel.k)+' kcal, B '+R(sel.p,1)+' g, T '+R(sel.f,1)+' g, W '+R(sel.c,1)+' g. Witaminy i minerały: '+Object.keys(sel.m||{}).length+' z '+MIC.length+(S.u[sel.n]?' (USDA: '+S.u[sel.n].d+')':'')})}
 let onl=[];$('#q').oninput=()=>list(onl);
 $('#on').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;$('#ons').textContent='Szukam...';
 try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=12&lc=pl&fields=product_name,brands,nutriments');
@@ -232,8 +233,16 @@ const m={};for(const k in UM)if(v[UM[k]]>0)m[k]=v[UM[k]];
 const kc=v['208']??v['957']??v['958'];if(kc==null)return null;
 return{n:f.description,k:kc,p:v['203']||0,f:v['204']||0,c:v['205']||0,fi:v['291']||0,m,src:'USDA'}}).filter(Boolean);
 st.textContent='Znaleziono: '+out.length;return out}
-catch(e){st.textContent='Błąd USDA ('+e.message+'). Online działa tylko na własnym hostingu, a przy limicie wpisz własny klucz.';return[]}}
+catch(e){st.err=1;st.textContent='Błąd USDA ('+e.message+'). Online działa tylko na własnym hostingu, a przy limicie wpisz własny klucz.';return[]}}
 $('#uall').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;enr=null;onl=await usda(q,$('#uas'));list(onl)};
 $('#us').onclick=async()=>{if(!sel)return;const q=$('#uq').value.trim();if(!q)return;const o=await usda(q,$('#uss'));if(o.length){enr=sel;cur=o;list(o,1)}};
+S.u=S.u||{};B.forEach(x=>{if(S.u[x.n])x.m=S.u[x.n].m});
+$('#uauto').onclick=async()=>{const st=$('#uats');let i=0,ok=0;
+for(const x of B){i++;if(S.u[x.n])continue;st.textContent='Pobieram '+i+' z '+B.length+': '+x.n;
+const d={};const o=await usda(EN[x.n],d);
+if(d.err){st.textContent='Przerwano na: '+x.n+'. '+d.textContent+' Pobrane produkty są zapisane, uruchom ponownie później.';return}
+if(o[0]){S.u[x.n]={d:o[0].n,m:o[0].m};x.m=o[0].m;ok++;save()}
+await new Promise(r=>setTimeout(r,400))}
+st.textContent='Gotowe. Uzupełniono '+ok+' produktów. Dopasowaną pozycję USDA zobaczysz po wybraniu produktu.'};
 prof();list();
 </script></body></html>
