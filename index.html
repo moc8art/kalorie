@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><title>Kalorie i normy żywienia</title>
+<meta name="claude:search" content="Aplikacja do liczenia zapotrzebowania kalorycznego i dziennika żywienia po polsku. Oblicza kalorie dla utrzymania wagi lub redukcji, makroskładniki oraz normy na witaminy i minerały według polskich norm NIZP-PZH 2024. Dziennik posiłków z wbudowaną listą produktów, własnymi produktami i wyszukiwaniem w Open Food Facts. Podobna do FatSecret lub MyFitnessPal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f6f9;--fg:#18202b;--mut:#5f6b7a;--card:#fff;--line:#dbe2ea;--acc:#2457c5;--ok:#1f8a5b;--warn:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151c;--fg:#e6ebf1;--mut:#97a3b3;--card:#18202a;--line:#2a3441;--acc:#6b95ee;--ok:#47b784;--warn:#f08a54}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151c;--fg:#e6ebf1;--mut:#97a3b3;--card:#18202a;--line:#2a3441;--acc:#6b95ee;--ok:#47b784;--warn:#f08a54}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.45rem;margin:.2em 0 .7em;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:1.3em 0 .4em}
+nav{display:flex;gap:6px;margin-bottom:12px}
+.b{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer}
+.b:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+nav .b{flex:1}
+.on,.b.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.85rem;color:var(--mut);margin:9px 0 3px}
+input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.m{color:var(--mut);font-size:.85rem}.w{color:var(--warn)}.k{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
+.res .b{display:block;width:100%;text-align:left;margin:4px 0}
+.x{padding:2px 9px;border-radius:6px}
+[hidden]{display:none!important}
+.tw{overflow-x:auto}
+details{margin-top:8px}
+</style></head><body><main>
+<h1>Kalorie i normy żywienia</h1>
+<nav><button class="b on" data-t="p">Profil</button><button class="b" data-t="d">Dziennik</button><button class="b" data-t="c">Własne produkty</button></nav>
+
+<section id="p">
+<div class="card"><div class="g">
+<div><label for="s">Płeć</label><select id="s"><option value="k">Kobieta</option><option value="m">Mężczyzna</option></select></div>
+<div><label for="a">Wiek (lata, od 19)</label><input id="a" type="number" min="19" max="110" value="30"></div>
+<div><label for="w">Masa ciała (kg)</label><input id="w" type="number" min="30" max="300" step="0.1" value="70"></div>
+<div><label for="h">Wzrost (cm)</label><input id="h" type="number" min="120" max="230" value="170"></div></div>
+<label for="pal">Aktywność</label><select id="pal"><option value="1.4">Mała, siedzący tryb życia (PAL 1,4)</option><option value="1.6" selected>Umiarkowana (PAL 1,6)</option><option value="1.8">Aktywna (PAL 1,8)</option><option value="2">Bardzo aktywna (PAL 2,0)</option></select>
+<label for="goal">Cel</label><select id="goal"><option value="keep">Utrzymanie wagi</option><option value="red">Zdrowa redukcja</option></select>
+<div id="dw" hidden><label for="def">Deficyt względem zapotrzebowania</label><select id="def"><option value="0.1">Łagodny, 10%</option><option value="0.15" selected>Umiarkowany, 15%</option><option value="0.2">Największy, 20%</option></select></div>
+<p><button class="b p" id="go">Oblicz</button></p></div>
+<div id="pr"></div>
+</section>
+
+<section id="d" hidden>
+<div class="card"><label for="dt">Dzień</label><input id="dt" type="date">
+<label for="q">Szukaj produktu</label><input id="q" placeholder="np. jabłko, twaróg, chleb" autocomplete="off">
+<p><button class="b" id="on">Szukaj też w Open Food Facts</button> <span class="m" id="ons"></span></p>
+<div class="res" id="rs"></div>
+<div id="sl" hidden><p><b id="sn"></b><br><span class="m" id="si"></span></p>
+<div class="g"><div><label for="gr">Ilość (g)</label><input id="gr" type="number" min="1" value="100"></div>
+<div><label for="ml">Posiłek</label><select id="ml"><option>Śniadanie</option><option>Obiad</option><option>Kolacja</option><option>Przekąski</option></select></div></div>
+<p><button class="b p" id="ad">Dodaj do dziennika</button></p></div></div>
+<div id="dy"></div>
+</section>
+
+<section id="c" hidden>
+<div class="card"><p class="m">Dodaj produkt z etykiety. Wartości podaj na 100 g.</p>
+<label for="cn">Nazwa</label><input id="cn">
+<div class="g"><div><label for="ck">kcal</label><input id="ck" type="number" step="any"></div><div><label for="cp">Białko (g)</label><input id="cp" type="number" step="any"></div>
+<div><label for="cf">Tłuszcz (g)</label><input id="cf" type="number" step="any"></div><div><label for="cc">Węglowodany (g)</label><input id="cc" type="number" step="any"></div>
+<div><label for="cfi">Błonnik (g)</label><input id="cfi" type="number" step="any"></div></div>
+<details><summary>Witaminy i minerały (opcjonalnie)</summary><div class="g" id="mi"></div></details>
+<p><button class="b p" id="cs">Zapisz produkt</button></p></div>
+<div id="cl"></div>
+</section>
+
+<p class="m">Aplikacja ma charakter informacyjny i nie zastępuje porady lekarza ani dietetyka. Normy: Normy żywienia dla populacji Polski 2024 (NIZP-PZH), wartości dla dorosłych. Wartości wbudowanych produktów są orientacyjne.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=(x,d=0)=>(+x).toFixed(d).replace('.',',');
+let S={p:null,c:[],l:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('kc2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('kc2',JSON.stringify(S))}catch(e){}};
+const MIC=[['A','Witamina A','µg','vitamin-a'],['D','Witamina D','µg','vitamin-d'],['E','Witamina E','mg','vitamin-e'],['K','Witamina K','µg','vitamin-k'],['C','Witamina C','mg','vitamin-c'],['B1','Tiamina (B1)','mg','vitamin-b1'],['B2','Ryboflawina (B2)','mg','vitamin-b2'],['PP','Niacyna','mg','vitamin-pp'],['B5','Kwas pantotenowy','mg','pantothenic-acid'],['B6','Witamina B6','mg','vitamin-b6'],['B7','Biotyna','µg','biotin'],['FOL','Foliany','µg','vitamin-b9'],['B12','Witamina B12','µg','vitamin-b12'],['Ca','Wapń','mg','calcium'],['P','Fosfor','mg','phosphorus'],['Mg','Magnez','mg','magnesium'],['Fe','Żelazo','mg','iron'],['Zn','Cynk','mg','zinc'],['Cu','Miedź','mg','copper'],['I','Jod','µg','iodine'],['Se','Selen','µg','selenium'],['Mn','Mangan','mg','manganese'],['Kp','Potas','mg','potassium'],['Na','Sód','mg','sodium']];
+function norms(s,a){const m=s=='m';return{A:m?900:700,D:15,E:m?10:8,K:m?65:55,C:m?90:75,B1:m?1.3:1.1,B2:m?1.3:1.1,PP:m?16:14,B5:5,B6:a>50?(m?1.7:1.5):1.3,B7:40,FOL:400,B12:2.4,Ca:(m?a>65:a>50)?1200:1000,P:700,Mg:m?(a<31?400:420):(a<31?310:320),Fe:m?10:(a>50?10:18),Zn:m?11:8,Cu:.9,I:150,Se:55,Mn:m?2.3:1.8,Kp:3500,Na:1500}}
+function calc(p){const W=p.w,H=p.h/100,a=p.a,m=p.s=='m';
+const ree=m?(a<30?14.4*W+313*H+113:a<60?11.4*W+541*H-137:11.4*W+541*H-256):(a<30?10.4*W+615*H-282:a<60?8.18*W+502*H-11.6:8.52*W+421*H+10.7);
+const tdee=ree*p.pal;let kcal=tdee,def=0;
+if(p.goal=='red'){kcal=Math.max(tdee*(1-p.def),m?1500:1200);def=tdee-kcal}
+const prot=.83*W,fp=p.pal<1.5?.25:.3,fat=kcal*fp/9,carb=(kcal-prot*4-fat*9)/4;
+return{ree,tdee,kcal,def,prot,fat,fp,carb,cp:carb*4/kcal*100,fiber:a>65?20:25,water:m?2500:2000,bmi:W/(H*H),wk:def*7/7700}}
+const B=`Pierś z kurczaka, surowa;110;22.5;1.5;0;0
+Schab wieprzowy, surowy;143;21;6;0;0
+Polędwica wołowa, surowa;121;21;4;0;0
+Łosoś, surowy;208;20;13;0;0
+Dorsz, surowy;82;18;0.7;0;0
+Jajko kurze, całe;143;12.5;10;0.7;0
+Mleko 2%;50;3.4;2;4.8;0
+Jogurt naturalny;61;4.3;3;4.7;0
+Skyr naturalny;63;11;0.2;4;0
+Twaróg półtłusty;133;18.7;4;3.5;0
+Ser edamski;320;26;24;0;0
+Masło;717;0.9;81;0.1;0
+Oliwa z oliwek;884;0;100;0;0
+Chleb razowy;230;6;1.5;45;7
+Chleb pszenno-żytni;250;7;1.5;50;3
+Bułka pszenna;275;9;2;55;2.5
+Płatki owsiane;370;11.9;7;60;10
+Ryż biały, suchy;350;7;0.6;78;1
+Ryż biały, gotowany;130;2.7;0.3;28;0.4
+Makaron, suchy;360;12;1.5;72;3
+Kasza gryczana, gotowana;92;3.4;0.6;19.9;2.7
+Ziemniaki;77;2;0.1;17;2
+Banan;89;1.1;0.3;23;2.6
+Jabłko;52;0.3;0.2;14;2.4
+Pomarańcza;47;0.9;0.1;12;2.4
+Truskawki;32;0.7;0.3;8;2
+Awokado;160;2;15;9;6.7
+Pomidor;18;0.9;0.2;3.9;1.2
+Ogórek;15;0.7;0.1;3.6;0.5
+Marchew;41;0.9;0.2;10;2.8
+Brokuł;34;2.8;0.4;7;2.6
+Papryka czerwona;31;1;0.3;6;2.1
+Cebula;40;1.1;0.1;9;1.7
+Sałata;15;1.4;0.2;2.9;1.3
+Szpinak;23;2.9;0.4;3.6;2.2
+Ciecierzyca, gotowana;164;8.9;2.6;27;7.6
+Tofu;76;8;4.8;1.9;0.3
+Orzechy włoskie;654;15;65;14;6.7
+Migdały;579;21;50;22;12.5
+Masło orzechowe;600;25;50;20;6
+Cukier;400;0;0;100;0
+Miód;304;0.3;0;82;0.2
+Czekolada mleczna;535;7.6;30;59;3.4`.split('\n').map(l=>{const[n,k,p,f,c,fi]=l.split(';');return{n,k:+k,p:+p,f:+f,c:+c,fi:+fi,m:{},src:'wbudowany'}});
+const tab=t=>{['p','d','c'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='d')day();if(t=='c')cust()};
+document.querySelectorAll('nav .b').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('#goal').onchange=()=>{$('#dw').hidden=$('#goal').value!='red'};
+function prof(){const p=S.p;if(!p)return;$('#s').value=p.s;$('#a').value=p.a;$('#w').value=p.w;$('#h').value=p.h;$('#pal').value=p.pal;$('#goal').value=p.goal;$('#def').value=p.def;$('#dw').hidden=p.goal!='red';show()}
+$('#go').onclick=()=>{const p={s:$('#s').value,a:+$('#a').value,w:+$('#w').value,h:+$('#h').value,pal:+$('#pal').value,goal:$('#goal').value,def:+$('#def').value};
+if(!(p.a>=19)||!(p.w>0)||!(p.h>0)){$('#pr').innerHTML='<div class="card w">Podaj wiek od 19 lat oraz masę i wzrost. Normy w aplikacji dotyczą zdrowych osób dorosłych.</div>';return}
+const c=calc(p);if(p.goal=='red'&&c.bmi<18.5){p.goal='keep';$('#goal').value='keep';$('#dw').hidden=true}
+S.p=p;save();show()};
+function show(){const p=S.p,c=calc(p),n=norms(p.s,p.a);let h='<div class="card"><div class="m">Docelowa podaż energii</div><div class="k">'+R(c.kcal)+' kcal</div>';
+h+='<div class="m">Spoczynkowa przemiana materii (wzory Henry’ego): '+R(c.ree)+' kcal. Całkowite zapotrzebowanie: '+R(c.tdee)+' kcal.</div>';
+if(p.goal=='red')h+='<p>Deficyt około '+R(c.def)+' kcal dziennie, czyli ok. '+R(c.wk,2)+' kg tygodniowo.</p>';
+if(S.p.goal=='red'&&c.kcal==(p.s=='m'?1500:1200))h+='<p class="w">Zadziałał dolny limit bezpieczeństwa aplikacji ('+R(c.kcal)+' kcal), więc deficyt jest mniejszy niż wybrany.</p>';
+if(c.bmi<18.5)h+='<p class="w">BMI poniżej 18,5. Redukcja jest wyłączona.</p>';
+h+='<p class="m">BMI: '+R(c.bmi,1)+'</p></div><div class="card"><b>Makroskładniki</b>'+[['Białko (norma 0,83 g/kg)',R(c.prot)+' g'],['Tłuszcz ('+R(c.fp*100)+'% energii, zakres '+(p.pal<1.5?'20–30':'30–40')+'%)',R(c.fat)+' g'],['Węglowodany ('+R(c.cp)+'% energii, zakres 45–65%)',R(c.carb)+' g'],['Błonnik',c.fiber+' g'],['Woda z napojów i żywności',c.water+' ml']].map(x=>'<div class="r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+if(c.cp<45||c.cp>65)h+='<p class="w">Udział węglowodanów poza zakresem norm. Rozważ inne ustawienia.</p>';
+h+='</div><div class="card"><b>Witaminy i minerały (zalecane spożycie lub wystarczające spożycie)</b><div class="tw">'+MIC.map(m=>'<div class="r"><span>'+m[1]+'</span><b>'+R(n[m[0]],n[m[0]]<10?(n[m[0]]<2?1:1):0).replace(/,0$/,'')+' '+m[2]+'</b></div>').join('')+'</div></div>';
+$('#pr').innerHTML=h}
+let cur=[],sel=null;
+const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('#dt').value=td();$('#dt').onchange=day;
+function list(extra){const q=$('#q').value.trim().toLowerCase();cur=[...S.c.map(x=>({...x,src:'własny'})),...B,...(extra||[])].filter(x=>!q||x.n.toLowerCase().includes(q)).slice(0,14);
+$('#rs').innerHTML=cur.map((x,i)=>'<button class="b" data-i="'+i+'">'+E(x.n)+' <span class="m">'+R(x.k)+' kcal/100 g, '+x.src+'</span></button>').join('')||'<p class="m">Brak wyników. Dodaj produkt w zakładce Własne produkty lub użyj wyszukiwania online.</p>';
+$('#rs').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sel=cur[+b.dataset.i];$('#sl').hidden=false;$('#sn').textContent=sel.n;$('#si').textContent='Na 100 g: '+R(sel.k)+' kcal, B '+R(sel.p,1)+' g, T '+R(sel.f,1)+' g, W '+R(sel.c,1)+' g'})}
+let onl=[];$('#q').oninput=()=>list(onl);
+$('#on').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;$('#ons').textContent='Szukam...';
+try{const r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=12&lc=pl&fields=product_name,brands,nutriments');
+const j=await r.json();onl=(j.products||[]).map(p=>{const n=p.nutriments||{},k=n['energy-kcal_100g']??(n['energy_100g']!=null?n['energy_100g']/4.184:null);if(!p.product_name||k==null)return null;const m={};MIC.forEach(x=>{const v=n[x[3]+'_100g'];if(v!=null&&v>0)m[x[0]]=v*(x[2]=='mg'?1e3:1e6)});
+return{n:p.product_name+(p.brands?' ('+p.brands.split(',')[0]+')':''),k:+k,p:+n.proteins_100g||0,f:+n.fat_100g||0,c:+n.carbohydrates_100g||0,fi:+n.fiber_100g||0,m,src:'online'}}).filter(Boolean);
+$('#ons').textContent='Znaleziono: '+onl.length;list(onl)}
+catch(e){$('#ons').textContent='Wyszukiwanie online działa tylko po wgraniu aplikacji na własny hosting (np. GitHub Pages).'}};
+$('#ad').onclick=()=>{const g=+$('#gr').value;if(!sel||!(g>0))return;const d=$('#dt').value;(S.l[d]=S.l[d]||[]).push({...sel,g,meal:$('#ml').value});save();$('#sl').hidden=true;sel=null;day()};
+function day(){const d=$('#dt').value,L=S.l[d]||[],t={k:0,p:0,f:0,c:0,fi:0,m:{}};
+L.forEach(e=>{const x=e.g/100;t.k+=e.k*x;t.p+=e.p*x;t.f+=e.f*x;t.c+=e.c*x;t.fi+=e.fi*x;for(const k in e.m)t.m[k]=(t.m[k]||0)+e.m[k]*x});
+const T=S.p?calc(S.p):null,N=S.p?norms(S.p.s,S.p.a):null;
+const bar=(l,v,g,u)=>'<div style="margin:8px 0"><div class="r" style="border:0;padding:0"><span>'+l+'</span><span>'+R(v)+(g?' / '+R(g):'')+' '+u+'</span></div>'+(g?'<div class="bar"><i style="width:'+Math.min(100,v/g*100)+'%"></i></div>':'')+'</div>';
+let h='<div class="card"><b>Podsumowanie dnia</b>'+(T?'':'<p class="m">Uzupełnij profil, aby zobaczyć cele.</p>')+bar('Energia',t.k,T&&T.kcal,'kcal')+bar('Białko',t.p,T&&T.prot,'g')+bar('Tłuszcz',t.f,T&&T.fat,'g')+bar('Węglowodany',t.c,T&&T.carb,'g')+bar('Błonnik',t.fi,T&&T.fiber,'g')+'</div>';
+['Śniadanie','Obiad','Kolacja','Przekąski'].forEach(M=>{const r=L.map((e,i)=>[e,i]).filter(x=>x[0].meal==M);if(r.length)h+='<div class="card"><b>'+M+'</b> <span class="m">'+R(r.reduce((s,x)=>s+x[0].k*x[0].g/100,0))+' kcal</span>'+r.map(x=>'<div class="r"><span>'+E(x[0].n)+' <span class="m">'+x[0].g+' g, '+R(x[0].k*x[0].g/100)+' kcal</span></span><button class="b x" data-r="'+x[1]+'" aria-label="Usuń">Usuń</button></div>').join('')+'</div>'});
+if(N)h+='<div class="card"><b>Witaminy i minerały</b><p class="m">Liczone tylko z produktów, które mają podane te wartości (dane z etykiet lub z Open Food Facts). Wbudowane produkty ich nie zawierają, więc wynik bywa niższy od rzeczywistego.</p>'+MIC.map(m=>{const v=t.m[m[0]]||0,g=N[m[0]];return bar(m[1],v,g,m[2]).replace(R(v)+' /',R(v,v<10?1:0)+' /')}).join('')+'</div>';
+$('#dy').innerHTML=h;$('#dy').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.l[d].splice(+b.dataset.r,1);save();day()})}
+$('#mi').innerHTML=MIC.map(m=>'<div><label>'+m[1]+' ('+m[2]+')</label><input class="mv" data-k="'+m[0]+'" type="number" step="any"></div>').join('');
+$('#cs').onclick=()=>{const n=$('#cn').value.trim(),k=+$('#ck').value;if(!n||!(k>=0)||$('#ck').value==='')return;const m={};document.querySelectorAll('.mv').forEach(i=>{if(i.value!=='')m[i.dataset.k]=+i.value});
+S.c.push({n,k,p:+$('#cp').value||0,f:+$('#cf').value||0,c:+$('#cc').value||0,fi:+$('#cfi').value||0,m});save();document.querySelectorAll('#c input').forEach(i=>i.value='');cust()};
+function cust(){$('#cl').innerHTML=S.c.length?'<div class="card"><b>Twoje produkty</b>'+S.c.map((x,i)=>'<div class="r"><span>'+E(x.n)+' <span class="m">'+R(x.k)+' kcal/100 g</span></span><button class="b x" data-x="'+i+'">Usuń</button></div>').join('')+'</div>':'';
+$('#cl').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.c.splice(+b.dataset.x,1);save();cust()})}
+prof();list();
+</script></body></html>
