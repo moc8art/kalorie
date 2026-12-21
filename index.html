@@ -226,14 +226,14 @@ const ukey=()=>$('#uk').value.trim()||'DEMO_KEY';
 try{$('#uk').value=localStorage.getItem('kuk')||''}catch(e){}
 $('#uk').onchange=()=>{try{localStorage.setItem('kuk',$('#uk').value.trim())}catch(e){}};
 async function usda(q,st){st.textContent='Szukam...';
-try{const u='https://api.nal.usda.gov/fdc/v1/foods/search?query='+encodeURIComponent(q)+'&pageSize=25&api_key='+encodeURIComponent(ukey());let r=await fetch(u+'&dataType=Foundation&dataType=SR%20Legacy');if(r.status==400)r=await fetch(u);
+try{const u='https://api.nal.usda.gov/fdc/v1/foods/search?api_key='+encodeURIComponent(ukey());let r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,dataType:['Foundation','SR Legacy'],pageSize:15})});if(r.status==400)r=await fetch(u+'&query='+encodeURIComponent(q)+'&pageSize=25');
 if(!r.ok){let t='';try{t=(await r.text()).slice(0,200)}catch(e){}throw new Error(r.status+' '+t)}const j=await r.json();
 const fl=(j.foods||[]).filter(f=>f.dataType=='Foundation'||f.dataType=='SR Legacy');const out=(fl.length?fl:(j.foods||[])).slice(0,8).map(f=>{const v={};(f.foodNutrients||[]).forEach(n=>{v[String(n.nutrientNumber)]=n.value});
 const m={};for(const k in UM)if(v[UM[k]]>0)m[k]=v[UM[k]];
 const kc=v['208']??v['957']??v['958'];if(kc==null)return null;
 return{n:f.description,k:kc,p:v['203']||0,f:v['204']||0,c:v['205']||0,fi:v['291']||0,m,src:'USDA'}}).filter(Boolean);
 st.textContent='Znaleziono: '+out.length;return out}
-catch(e){st.err=1;st.textContent='Błąd USDA v3 ('+e.message+'). Online działa tylko na własnym hostingu, a przy limicie wpisz własny klucz.';return[]}}
+catch(e){st.err=1;st.textContent='Błąd USDA v4 ('+e.message+'). Online działa tylko na własnym hostingu, a przy limicie wpisz własny klucz.';return[]}}
 $('#uall').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;enr=null;onl=await usda(q,$('#uas'));list(onl)};
 $('#us').onclick=async()=>{if(!sel)return;const q=$('#uq').value.trim();if(!q)return;const o=await usda(q,$('#uss'));if(o.length){enr=sel;cur=o;list(o,1)}};
 S.u=S.u||{};B.forEach(x=>{if(S.u[x.n])x.m=S.u[x.n].m});
