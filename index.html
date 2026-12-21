@@ -15,7 +15,7 @@ h2{font-size:1.05rem;margin:1.3em 0 .4em}
 nav{display:flex;gap:6px;margin-bottom:12px}
 .b{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer}
 .b:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-nav .b{flex:1}
+nav .b{flex:1;padding:10px 4px;font-size:.88rem}
 .on,.b.p{background:var(--acc);color:#fff;border-color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:.85rem;color:var(--mut);margin:9px 0 3px}
@@ -27,12 +27,13 @@ input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8
 .m{color:var(--mut);font-size:.85rem}.w{color:var(--warn)}.k{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
 .res .b{display:block;width:100%;text-align:left;margin:4px 0}
 .x{padding:2px 9px;border-radius:6px}
+.ax{stroke:var(--line)}.tx{fill:var(--mut);font-size:11px}.ln{fill:none;stroke:var(--acc);stroke-width:2.5}.dt{fill:var(--acc)}
 [hidden]{display:none!important}
 .tw{overflow-x:auto}
 details{margin-top:8px}
 </style></head><body><main>
 <h1>Kalorie i normy żywienia</h1>
-<nav><button class="b on" data-t="p">Profil</button><button class="b" data-t="d">Dziennik</button><button class="b" data-t="c">Własne produkty</button></nav>
+<nav><button class="b on" data-t="p">Profil</button><button class="b" data-t="d">Dziennik</button><button class="b" data-t="c">Własne produkty</button><button class="b" data-t="wg">Waga</button></nav>
 
 <section id="p">
 <div class="card"><div class="g">
@@ -72,6 +73,13 @@ details{margin-top:8px}
 <details><summary>Witaminy i minerały (opcjonalnie)</summary><div class="g" id="mi"></div></details>
 <p><button class="b p" id="cs">Zapisz produkt</button></p></div>
 <div id="cl"></div>
+</section>
+
+<section id="wg" hidden>
+<div class="card"><div class="g"><div><label for="wd">Dzień</label><input id="wd" type="date"></div><div><label for="wv">Masa ciała (kg)</label><input id="wv" type="number" step="0.1" min="30" max="300"></div></div>
+<label class="m" style="display:flex;gap:8px;align-items:center"><input id="wp" type="checkbox" style="width:auto"> Ustaw jako aktualną masę w profilu</label>
+<p><button class="b p" id="wa">Zapisz pomiar</button></p></div>
+<div id="wc"></div>
 </section>
 
 <p class="m">Aplikacja ma charakter informacyjny i nie zastępuje porady lekarza ani dietetyka. Normy: Normy żywienia dla populacji Polski 2024 (NIZP-PZH), wartości dla dorosłych. Wartości wbudowanych produktów są orientacyjne.</p>
@@ -133,7 +141,7 @@ Masło orzechowe;600;25;50;20;6
 Cukier;400;0;0;100;0
 Miód;304;0.3;0;82;0.2
 Czekolada mleczna;535;7.6;30;59;3.4`.split('\n').map(l=>{const[n,k,p,f,c,fi]=l.split(';');return{n,k:+k,p:+p,f:+f,c:+c,fi:+fi,m:{},src:'wbudowany'}});
-const tab=t=>{['p','d','c'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='d')day();if(t=='c')cust()};
+const tab=t=>{['p','d','c','wg'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='d')day();if(t=='c')cust();if(t=='wg')wt()};
 document.querySelectorAll('nav .b').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('#goal').onchange=()=>{$('#dw').hidden=$('#goal').value!='red'};
 function prof(){const p=S.p;if(!p)return;$('#s').value=p.s;$('#a').value=p.a;$('#w').value=p.w;$('#h').value=p.h;$('#pal').value=p.pal;$('#goal').value=p.goal;$('#def').value=p.def;$('#dw').hidden=p.goal!='red';show()}
@@ -226,14 +234,14 @@ const ukey=()=>$('#uk').value.trim()||'DEMO_KEY';
 try{$('#uk').value=localStorage.getItem('kuk')||''}catch(e){}
 $('#uk').onchange=()=>{try{localStorage.setItem('kuk',$('#uk').value.trim())}catch(e){}};
 async function usda(q,st){st.textContent='Szukam...';
-try{const u='https://api.nal.usda.gov/fdc/v1/foods/search?api_key='+encodeURIComponent(ukey());let r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q,dataType:['Foundation','SR Legacy'],pageSize:15})});if(r.status==400)r=await fetch(u+'&query='+encodeURIComponent(q)+'&pageSize=25');
+try{const u='https://api.nal.usda.gov/fdc/v1/foods/search?api_key='+encodeURIComponent(ukey())+'&query='+encodeURIComponent(q);let r=await fetch(u+'&dataType=Foundation,SR%20Legacy');if(r.status==400)r=await fetch(u);
 if(!r.ok){let t='';try{t=(await r.text()).slice(0,200)}catch(e){}throw new Error(r.status+' '+t)}const j=await r.json();
-const fl=(j.foods||[]).filter(f=>f.dataType=='Foundation'||f.dataType=='SR Legacy');const out=(fl.length?fl:(j.foods||[])).slice(0,8).map(f=>{const v={};(f.foodNutrients||[]).forEach(n=>{v[String(n.nutrientNumber)]=n.value});
+const A=j.foods||[],fl=A.filter(f=>f.dataType=='Foundation'||f.dataType=='SR Legacy'),sv=A.filter(f=>f.dataType=='Survey (FNDDS)');const out=(fl.length?fl:sv.length?sv:A).slice(0,8).map(f=>{const v={};(f.foodNutrients||[]).forEach(n=>{v[String(n.nutrientNumber)]=n.value});
 const m={};for(const k in UM)if(v[UM[k]]>0)m[k]=v[UM[k]];
 const kc=v['208']??v['957']??v['958'];if(kc==null)return null;
 return{n:f.description,k:kc,p:v['203']||0,f:v['204']||0,c:v['205']||0,fi:v['291']||0,m,src:'USDA'}}).filter(Boolean);
 st.textContent='Znaleziono: '+out.length;return out}
-catch(e){st.err=1;st.textContent='Błąd USDA v4 ('+e.message+'). Online działa tylko na własnym hostingu, a przy limicie wpisz własny klucz.';return[]}}
+catch(e){st.err=1;st.textContent='Błąd USDA v5 ('+e.message+'). Online działa tylko na własnym hostingu, a przy limicie wpisz własny klucz.';return[]}}
 $('#uall').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;enr=null;onl=await usda(q,$('#uas'));list(onl)};
 $('#us').onclick=async()=>{if(!sel)return;const q=$('#uq').value.trim();if(!q)return;const o=await usda(q,$('#uss'));if(o.length){enr=sel;cur=o;list(o,1)}};
 S.u=S.u||{};B.forEach(x=>{if(S.u[x.n])x.m=S.u[x.n].m});
@@ -244,5 +252,15 @@ if(d.err){st.textContent='Przerwano na: '+x.n+'. '+d.textContent+' Pobrane produ
 if(o[0]){S.u[x.n]={d:o[0].n,m:o[0].m};x.m=o[0].m;ok++;save()}
 await new Promise(r=>setTimeout(r,400))}
 st.textContent='Gotowe. Uzupełniono '+ok+' produktów. Dopasowaną pozycję USDA zobaczysz po wybraniu produktu.'};
+S.w=S.w||[];$('#wd').value=td();
+function wt(){const W=S.w.slice().sort((a,b)=>a.d<b.d?-1:1);let h='';
+if(!W.length)h='<p class="m">Brak pomiarów. Dodaj pierwszy powyżej.</p>';
+else{const f=W[0],l=W[W.length-1],ch=l.w-f.w,ws=W.map(x=>x.w),mn=Math.min(...ws),mx=Math.max(...ws);
+h+='<div class="card"><div class="m">Ostatni pomiar ('+l.d+')</div><div class="k">'+R(l.w,1)+' kg</div><div class="m">Zmiana od pierwszego pomiaru: '+(ch>0?'+':'')+R(ch,1)+' kg. Najniższa: '+R(mn,1)+' kg, najwyższa: '+R(mx,1)+' kg.'+(S.p?' BMI: '+R(l.w/Math.pow(S.p.h/100,2),1)+'.':'')+'</div></div>';
+if(W.length>1){const w=640,H=240,p=36,xs=W.map(x=>new Date(x.d).getTime()),x0=xs[0],x1=xs[xs.length-1],lo=Math.floor(mn-1),hi=Math.ceil(mx+1),X=t=>p+(x1==x0?(w-2*p)/2:(t-x0)/(x1-x0)*(w-2*p)),Y=v=>H-p-(v-lo)/(hi-lo)*(H-2*p),pts=W.map((x,i)=>[X(xs[i]),Y(x.w)]);
+h+='<div class="card tw"><svg viewBox="0 0 '+w+' '+H+'" role="img" aria-label="Wykres masy ciała" style="width:100%;min-width:420px;height:auto"><line class="ax" x1="'+p+'" y1="'+(H-p)+'" x2="'+(w-p)+'" y2="'+(H-p)+'"/><line class="ax" x1="'+p+'" y1="'+p+'" x2="'+p+'" y2="'+(H-p)+'"/>'+[lo,(lo+hi)/2,hi].map(v=>'<text class="tx" x="'+(p-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+R(v,1)+'</text>').join('')+'<polyline class="ln" points="'+pts.map(q=>q.join(',')).join(' ')+'"/>'+pts.map(q=>'<circle class="dt" cx="'+q[0]+'" cy="'+q[1]+'" r="3.5"/>').join('')+'<text class="tx" x="'+p+'" y="'+(H-12)+'">'+f.d+'</text><text class="tx" x="'+(w-p)+'" y="'+(H-12)+'" text-anchor="end">'+l.d+'</text></svg></div>'}
+h+='<div class="card"><b>Pomiary</b>'+W.slice().reverse().map(x=>'<div class="r"><span>'+x.d+' <b>'+R(x.w,1)+' kg</b></span><button class="b x" data-w="'+x.d+'">Usuń</button></div>').join('')+'</div>'}
+$('#wc').innerHTML=h;$('#wc').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.w=S.w.filter(x=>x.d!=b.dataset.w);save();wt()})}
+$('#wa').onclick=()=>{const d=$('#wd').value,v=+$('#wv').value;if(!d||!(v>=30&&v<=300))return;S.w=S.w.filter(x=>x.d!=d);S.w.push({d,w:v});if($('#wp').checked&&S.p){S.p.w=v;$('#w').value=v;show()}save();$('#wv').value='';wt()};
 prof();list();
 </script></body></html>
