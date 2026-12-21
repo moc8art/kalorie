@@ -226,9 +226,9 @@ const ukey=()=>{try{return localStorage.getItem('kuk')||'DEMO_KEY'}catch(e){retu
 try{$('#uk').value=localStorage.getItem('kuk')||''}catch(e){}
 $('#uk').onchange=()=>{try{localStorage.setItem('kuk',$('#uk').value.trim())}catch(e){}};
 async function usda(q,st){st.textContent='Szukam...';
-try{const r=await fetch('https://api.nal.usda.gov/fdc/v1/foods/search?query='+encodeURIComponent(q)+'&dataType=Foundation,SR%20Legacy&pageSize=8&api_key='+encodeURIComponent(ukey()));
+try{const u='https://api.nal.usda.gov/fdc/v1/foods/search?query='+encodeURIComponent(q)+'&pageSize=25&api_key='+encodeURIComponent(ukey());let r=await fetch(u+'&dataType=Foundation&dataType=SR%20Legacy');if(r.status==400)r=await fetch(u);
 if(!r.ok)throw new Error(r.status);const j=await r.json();
-const out=(j.foods||[]).map(f=>{const v={};(f.foodNutrients||[]).forEach(n=>{v[String(n.nutrientNumber)]=n.value});
+const fl=(j.foods||[]).filter(f=>f.dataType=='Foundation'||f.dataType=='SR Legacy');const out=(fl.length?fl:(j.foods||[])).slice(0,8).map(f=>{const v={};(f.foodNutrients||[]).forEach(n=>{v[String(n.nutrientNumber)]=n.value});
 const m={};for(const k in UM)if(v[UM[k]]>0)m[k]=v[UM[k]];
 const kc=v['208']??v['957']??v['958'];if(kc==null)return null;
 return{n:f.description,k:kc,p:v['203']||0,f:v['204']||0,c:v['205']||0,fi:v['291']||0,m,src:'USDA'}}).filter(Boolean);
