@@ -56,6 +56,9 @@ details{margin-top:8px}
 <p><button class="b" id="uall">Szukaj w USDA (po angielsku)</button> <span class="m" id="uas"></span></p>
 <details><summary>Klucz do bazy USDA</summary><label for="uk">Darmowy klucz API z FoodData Central. Bez niego działa limit demonstracyjny.</label><input id="uk" placeholder="DEMO_KEY"></details>
 <p><button class="b" id="uauto">Uzupełnij witaminy i minerały dla wszystkich wbudowanych produktów</button><br><span class="m" id="uats"></span></p>
+<p><button class="b" id="bc">Skanuj kod kreskowy</button> <span class="m" id="bcs"></span></p>
+<div id="bcp" hidden><video id="bcv" playsinline muted style="width:100%;border-radius:8px;background:#000"></video><p><button class="b" id="bcx">Zamknij kamerę</button></p></div>
+<div class="g"><div><label for="bcn">Albo wpisz numer kodu</label><input id="bcn" inputmode="numeric" placeholder="np. 5900000000000"></div><div><label>&nbsp;</label><button class="b" id="bcg">Szukaj kodu</button></div></div>
 <div class="res" id="rs"></div>
 <div id="sl" hidden><p><b id="sn"></b><br><span class="m" id="si"></span></p>
 <div class="g"><div><label for="gr">Ilość (g)</label><input id="gr" type="number" min="1" value="100"></div>
@@ -142,7 +145,7 @@ Masło orzechowe;600;25;50;20;6
 Cukier;400;0;0;100;0
 Miód;304;0.3;0;82;0.2
 Czekolada mleczna;535;7.6;30;59;3.4`.split('\n').map(l=>{const[n,k,p,f,c,fi]=l.split(';');return{n,k:+k,p:+p,f:+f,c:+c,fi:+fi,m:{},src:'wbudowany'}});
-const tab=t=>{['p','d','c','wg'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='d')day();if(t=='c')cust();if(t=='wg')wt()};
+const tab=t=>{['p','d','c','wg'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='d')day();if(t=='c')cust();if(t=='wg')wt();bcstop()};
 document.querySelectorAll('nav .b').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('#goal').onchange=()=>{$('#dw').hidden=$('#goal').value!='red'};
 function prof(){const p=S.p;if(!p)return;$('#s').value=p.s;$('#a').value=p.a;$('#w').value=p.w;$('#h').value=p.h;$('#pal').value=p.pal;$('#goal').value=p.goal;$('#def').value=p.def;$('#dw').hidden=p.goal!='red';show()}
@@ -266,5 +269,20 @@ $('#wa').onclick=()=>{const d=$('#wd').value,v=+$('#wv').value;if(!d||!(v>=30&&v
 $('#ex').onclick=()=>{try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kalorie-kopia-'+td()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#bks').textContent='Pobrano plik kopii.'}catch(e){$('#bks').textContent='Nie udało się pobrać pliku.'}};
 $('#im').onclick=()=>$('#imf').click();
 $('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d!='object'||!('l' in d||'p' in d||'w' in d||'c' in d))throw 0;if(!confirm('Wczytanie kopii zastąpi dane w tej przeglądarce. Kontynuować?'))return;S={p:d.p&&typeof d.p=='object'?d.p:null,c:Array.isArray(d.c)?d.c:[],l:d.l&&typeof d.l=='object'?d.l:{},w:(Array.isArray(d.w)?d.w:[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&+x.w>0).map(x=>({d:x.d,w:+x.w})),u:d.u&&typeof d.u=='object'?d.u:{}};save();location.reload()}catch(x){$('#bks').textContent='To nie jest poprawny plik kopii.'}};r.readAsText(f);e.target.value=''};
+let bcs=null,bct=0;
+function bcstop(){bct=0;if(bcs){bcs.getTracks().forEach(t=>t.stop());bcs=null}$('#bcp').hidden=true}
+function offf(p){const n=p.nutriments||{},k=n['energy-kcal_100g']??(n['energy_100g']!=null?n['energy_100g']/4.184:null);if(!p.product_name||k==null)return null;const m={};MIC.forEach(x=>{const v=n[x[3]+'_100g'];if(v!=null&&v>0)m[x[0]]=v*(x[2]=='mg'?1e3:1e6)});return{n:p.product_name+(p.brands?' ('+p.brands.split(',')[0]+')':''),k:+k,p:+n.proteins_100g||0,f:+n.fat_100g||0,c:+n.carbohydrates_100g||0,fi:+n.fiber_100g||0,m,src:'online'}}
+async function bcl(code){code=String(code).replace(/\D/g,'');if(code.length<8){$('#bcs').textContent='Podaj kod o długości co najmniej 8 cyfr.';return}
+$('#bcs').textContent='Szukam kodu '+code+'...';
+try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,nutriments');const j=await r.json();const x=j.status==1&&j.product?offf(j.product):null;
+if(!x){$('#bcs').textContent='Nie znaleziono produktu o kodzie '+code+' albo brak w bazie wartości odżywczych. Dodaj go w zakładce Własne produkty.';return}
+sel=x;enr=null;$('#sl').hidden=false;$('#sn').textContent=x.n;$('#si').textContent='Na 100 g: '+R(x.k)+' kcal, B '+R(x.p,1)+' g, T '+R(x.f,1)+' g, W '+R(x.c,1)+' g. Witaminy i minerały: '+Object.keys(x.m).length+' z '+MIC.length;$('#uq').value='';$('#bcs').textContent='Znaleziono: '+x.n}
+catch(e){$('#bcs').textContent='Błąd połączenia z Open Food Facts. To działa tylko na własnym hostingu.'}}
+$('#bcg').onclick=()=>bcl($('#bcn').value);
+$('#bcx').onclick=bcstop;
+$('#bc').onclick=async()=>{if(!('BarcodeDetector' in window)){$('#bcs').textContent='Ta przeglądarka nie obsługuje skanowania. Wpisz numer kodu ręcznie albo użyj Chrome na Androidzie.';return}
+try{const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});bcs=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#bcv');v.srcObject=bcs;await v.play();$('#bcp').hidden=false;$('#bcs').textContent='Skieruj kamerę na kod.';const my=++bct;
+const loop=async()=>{if(my!=bct||!bcs)return;try{const c=await det.detect(v);if(c.length){const code=c[0].rawValue;bcstop();$('#bcn').value=code;bcl(code);return}}catch(e){}setTimeout(loop,250)};loop()}
+catch(e){bcstop();$('#bcs').textContent='Brak dostępu do kamery. Zezwól na kamerę w ustawieniach strony albo wpisz numer ręcznie.'}};
 prof();list();
 </script></body></html>
