@@ -2,6 +2,10 @@
 <html lang="pl"><head><meta charset="utf-8"><title>Kalorie i normy żywienia</title>
 <meta name="claude:search" content="Aplikacja do liczenia zapotrzebowania kalorycznego i dziennika żywienia po polsku. Oblicza kalorie dla utrzymania wagi lub redukcji, makroskładniki oraz normy na witaminy i minerały według polskich norm NIZP-PZH 2024. Dziennik posiłków z wbudowaną listą produktów, własnymi produktami i wyszukiwaniem w Open Food Facts. Podobna do FatSecret lub MyFitnessPal.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2457c5">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f3f6f9;--fg:#18202b;--mut:#5f6b7a;--card:#fff;--line:#dbe2ea;--acc:#2457c5;--ok:#1f8a5b;--warn:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151c;--fg:#e6ebf1;--mut:#97a3b3;--card:#18202a;--line:#2a3441;--acc:#6b95ee;--ok:#47b784;--warn:#f08a54}}
@@ -284,5 +288,6 @@ $('#bc').onclick=async()=>{if(!('BarcodeDetector' in window)){$('#bcs').textCont
 try{const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});bcs=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#bcv');v.srcObject=bcs;await v.play();$('#bcp').hidden=false;$('#bcs').textContent='Skieruj kamerę na kod.';const my=++bct;
 const loop=async()=>{if(my!=bct||!bcs)return;try{const c=await det.detect(v);if(c.length){const code=c[0].rawValue;bcstop();$('#bcn').value=code;bcl(code);return}}catch(e){}setTimeout(loop,250)};loop()}
 catch(e){bcstop();$('#bcs').textContent='Brak dostępu do kamery. Zezwól na kamerę w ustawieniach strony albo wpisz numer ręcznie.'}};
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 prof();list();
 </script></body></html>
