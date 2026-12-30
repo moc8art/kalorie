@@ -13,13 +13,11 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:16px}
+main{min-width:0}
 h1{font-size:1.45rem;margin:.2em 0 .7em;letter-spacing:-.01em}
 h2{font-size:1.05rem;margin:1.3em 0 .4em}
-nav{display:flex;gap:6px;margin-bottom:12px}
 .b{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer}
 .b:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-nav .b{flex:1;padding:10px 4px;font-size:.88rem}
 .on,.b.p{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:.85rem;color:var(--mut);margin:9px 0 3px}
@@ -41,7 +39,6 @@ input[type=checkbox]{width:24px!important;height:24px;min-height:0;padding:0}
 @media(pointer:coarse){
 .b,input,select,.x,summary{min-height:48px}
 .x{min-width:48px}
-nav{gap:8px}
 .res .b{margin:8px 0}
 .card p{margin:12px 0}
 label:has(>input[type=checkbox]){min-height:48px;align-items:center}
@@ -63,24 +60,61 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .row>span:last-child{white-space:nowrap}
 .row:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .res h2{margin:14px 0 4px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:9999;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:9999;max-width:90vw;text-align:center}
 @media(pointer:coarse){.row{min-height:48px}}
-</style></head><body><main>
-<h1>Kalorie i normy żywienia</h1>
-<nav><button class="b on" data-t="p">Profil</button><button class="b" data-t="d">Dziennik</button><button class="b" data-t="c">Własne produkty</button><button class="b" data-t="wg">Waga</button></nav>
+/* ===== układ: telefon = dolny pasek, komputer = menu boczne ===== */
+.app{max-width:760px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom,0px))}
+html{scroll-padding-bottom:84px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:0;background:none;color:var(--mut);padding:8px 4px;min-height:56px}
+nav .b span{font-size:.8rem}
+nav .b svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .b.on{background:none;color:var(--acc);border:0;font-weight:600;box-shadow:inset 0 3px 0 var(--acc)}
+nav .b:focus-visible{outline-offset:-3px}
+.side h1{margin:.1em 0 .6em}
+details.card{margin-top:0}
+details.card>summary{list-style:none}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg button{flex:1;border:0;border-left:1px solid var(--line);background:none;color:var(--fg);font:inherit;font-size:.95rem;padding:8px 6px;min-height:44px;cursor:pointer;line-height:1.25}
+.seg button:first-child{border-left:0}
+.seg button[aria-checked=true]{background:var(--acc);color:var(--onacc);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
+@media(pointer:coarse){.seg button{min-height:48px}}
+@media(min-width:900px){
+.app{max-width:1260px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:28px}
+html{scroll-padding-bottom:0}
+.side{position:sticky;top:28px;align-self:start}
+.side h1{font-size:1.2rem;line-height:1.25;margin-bottom:1em}
+nav{position:static;display:flex;flex-direction:column;gap:4px;border:0;background:none;padding:0}
+nav .b{flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 14px;border-radius:10px;min-height:44px}
+nav .b span{font-size:1rem}
+nav .b.on{background:color-mix(in srgb,var(--acc) 13%,transparent);box-shadow:none}
+nav .b:focus-visible{outline-offset:1px}
+#toast{bottom:24px}
+#p:not([hidden]){display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);grid-template-areas:"f r" "b r";grid-template-rows:auto 1fr;column-gap:20px;align-items:start}
+.pf{grid-area:f}#pr{grid-area:r}.pbk{grid-area:b}
+#wg:not([hidden]),#c:not([hidden]){display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);column-gap:20px;align-items:start}
+#d>.card:first-child{max-width:380px}
+#dy{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-areas:"s m" "v m";grid-template-rows:auto 1fr;column-gap:20px;align-items:start}
+.ga-s{grid-area:s}.ga-m{grid-area:m}.ga-v{grid-area:v}
+}
+</style></head><body><div class="app"><header class="side"><h1>Kalorie i normy żywienia</h1>
+<nav aria-label="Główna nawigacja"><button class="b on" data-t="p" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Profil</span></button><button class="b" data-t="d"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Dziennik</span></button><button class="b" data-t="wg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Waga</span></button><button class="b" data-t="c"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span>Produkty</span></button></nav></header>
+<main>
 
 <section id="p">
-<div class="card"><div class="g">
-<div><label for="s">Płeć</label><select id="s"><option value="k">Kobieta</option><option value="m">Mężczyzna</option></select></div>
-<div><label for="a">Wiek (lata, od 19)</label><input id="a" type="number" inputmode="numeric" min="19" max="110" value="30"></div>
-<div><label for="w">Masa ciała (kg)</label><input id="w" type="number" inputmode="decimal" min="30" max="300" step="0.1" value="70"></div>
+<div class="card pf">
+<label id="s_l" for="s" style="margin-top:0">Płeć</label><select id="s" hidden><option value="k">Kobieta</option><option value="m">Mężczyzna</option></select><div class="seg" data-for="s" role="radiogroup" aria-labelledby="s_l"></div>
+<div class="g3"><div><label for="a">Wiek (od 19)</label><input id="a" type="number" inputmode="numeric" min="19" max="110" value="30"></div>
+<div><label for="w">Masa (kg)</label><input id="w" type="number" inputmode="decimal" min="30" max="300" step="0.1" value="70"></div>
 <div><label for="h">Wzrost (cm)</label><input id="h" type="number" inputmode="numeric" min="120" max="230" value="170"></div></div>
 <label for="pal">Aktywność</label><select id="pal"><option value="1.4">Mała, siedzący tryb życia (PAL 1,4)</option><option value="1.6" selected>Umiarkowana (PAL 1,6)</option><option value="1.8">Aktywna (PAL 1,8)</option><option value="2">Bardzo aktywna (PAL 2,0)</option></select>
-<label for="goal">Cel</label><select id="goal"><option value="keep">Utrzymanie wagi</option><option value="red">Zdrowa redukcja</option></select>
-<div id="dw" hidden><label for="def">Deficyt względem zapotrzebowania</label><select id="def"><option value="0.1">Łagodny, 10%</option><option value="0.15" selected>Umiarkowany, 15%</option><option value="0.2">Największy, 20%</option></select></div>
+<label id="goal_l" for="goal">Cel</label><select id="goal" hidden><option value="keep">Utrzymanie wagi</option><option value="red">Zdrowa redukcja</option></select><div class="seg" data-for="goal" role="radiogroup" aria-labelledby="goal_l"></div>
+<div id="dw" hidden><label id="def_l" for="def">Deficyt względem zapotrzebowania</label><select id="def" hidden><option value="0.1">Łagodny, 10%</option><option value="0.15" selected>Umiarkowany, 15%</option><option value="0.2">Największy, 20%</option></select><div class="seg" data-for="def" role="radiogroup" aria-labelledby="def_l"></div></div>
 <p><button class="b p" id="go">Oblicz</button></p></div>
 <div id="pr"></div>
-<div class="card"><b>Kopia zapasowa</b><p class="m">Zapisuje profil, dziennik, wagę i własne produkty do pliku. Klucza USDA w kopii nie ma.</p><p><button class="b" id="ex">Pobierz kopię danych</button> <button class="b" id="im">Wczytaj kopię</button><input id="imf" type="file" accept=".json,application/json" hidden></p><p class="m" id="bks"></p></div>
+<div class="card pbk"><b>Kopia zapasowa</b><p class="m">Zapisuje profil, dziennik, wagę i własne produkty do pliku. Klucza USDA w kopii nie ma.</p><p><button class="b" id="ex">Pobierz kopię danych</button> <button class="b" id="im">Wczytaj kopię</button><input id="imf" type="file" accept=".json,application/json" hidden></p><p class="m" id="bks"></p></div>
 </section>
 
 <section id="d" hidden>
@@ -100,14 +134,14 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </section>
 
 <section id="wg" hidden>
-<div class="card"><div class="g"><div><label for="wd">Dzień</label><input id="wd" type="date"></div><div><label for="wv">Masa ciała (kg)</label><input id="wv" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div></div>
+<div class="card wf"><div class="g"><div><label for="wd">Dzień</label><input id="wd" type="date"></div><div><label for="wv">Masa ciała (kg)</label><input id="wv" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div></div>
 <label class="m" style="display:flex;gap:8px;align-items:center"><input id="wp" type="checkbox" style="width:auto"> Ustaw jako aktualną masę w profilu</label>
 <p><button class="b p" id="wa">Zapisz pomiar</button></p></div>
 <div id="wc"></div>
 </section>
 
 <p class="m">Aplikacja ma charakter informacyjny i nie zastępuje porady lekarza ani dietetyka. Normy: Normy żywienia dla populacji Polski 2024 (NIZP-PZH), wartości dla dorosłych. Wartości wbudowanych produktów są orientacyjne.</p>
-</main>
+</main></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="sheet" aria-labelledby="sht">
 <div class="sh-h"><b id="sht">Dodaj produkt</b><select id="ml" aria-label="Posiłek"><option>Śniadanie</option><option>Obiad</option><option>Kolacja</option><option>Przekąski</option></select><button class="b" id="shx" aria-label="Zamknij">✕</button></div>
@@ -199,14 +233,14 @@ Masło orzechowe;600;25;50;20;6
 Cukier;400;0;0;100;0
 Miód;304;0.3;0;82;0.2
 Czekolada mleczna;535;7.6;30;59;3.4`.split('\n').map(l=>{const[n,k,p,f,c,fi]=l.split(';');return{n,k:+k,p:+p,f:+f,c:+c,fi:+fi,m:{},src:'wbudowany'}});
-const tab=t=>{['p','d','c','wg'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='d')day();if(t=='c')cust();if(t=='wg')wt();bcstop()};
+const tab=t=>{['p','d','c','wg'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>{const on=b.dataset.t==t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(t=='d')day();if(t=='c')cust();if(t=='wg')wt();bcstop()};
 document.querySelectorAll('nav .b').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('#goal').onchange=()=>{$('#dw').hidden=$('#goal').value!='red'};
-function prof(){const p=S.p;if(!p)return;$('#s').value=p.s;$('#a').value=p.a;$('#w').value=p.w;$('#h').value=p.h;$('#pal').value=p.pal;$('#goal').value=p.goal;$('#def').value=p.def;$('#dw').hidden=p.goal!='red';show()}
+function prof(){const p=S.p;if(!p)return;$('#s').value=p.s;$('#a').value=p.a;$('#w').value=p.w;$('#h').value=p.h;$('#pal').value=p.pal;$('#goal').value=p.goal;$('#def').value=p.def;$('#dw').hidden=p.goal!='red';segSync();show()}
 $('#go').onclick=()=>{const p={s:$('#s').value,a:+$('#a').value,w:+$('#w').value,h:+$('#h').value,pal:+$('#pal').value,goal:$('#goal').value,def:+$('#def').value};
 if(!(p.a>=19)||!(p.w>0)||!(p.h>0)){$('#pr').innerHTML='<div class="card w">Podaj wiek od 19 lat oraz masę i wzrost. Normy w aplikacji dotyczą zdrowych osób dorosłych.</div>';return}
-const c=calc(p);if(p.goal=='red'&&c.bmi<18.5){p.goal='keep';$('#goal').value='keep';$('#dw').hidden=true}
-S.p=p;save();show()};
+const c=calc(p);if(p.goal=='red'&&c.bmi<18.5){p.goal='keep';$('#goal').value='keep';$('#dw').hidden=true;segSync()}
+S.p=p;save();show();if(matchMedia('(max-width:899px)').matches)$('#pr').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
 function show(){const p=S.p,c=calc(p),n=norms(p.s,p.a);let h='<div class="card"><div class="m">Docelowa podaż energii</div><div class="k">'+R(c.kcal)+' kcal</div>';
 h+='<div class="m">Spoczynkowa przemiana materii (wzory Henry’ego): '+R(c.ree)+' kcal. Całkowite zapotrzebowanie: '+R(c.tdee)+' kcal.</div>';
 if(p.goal=='red')h+='<p>Deficyt około '+R(c.def)+' kcal dziennie, czyli ok. '+R(c.wk,2)+' kg tygodniowo.</p>';
@@ -214,7 +248,7 @@ if(S.p.goal=='red'&&c.kcal==(p.s=='m'?1500:1200))h+='<p class="w">Zadziałał do
 if(c.bmi<18.5)h+='<p class="w">BMI poniżej 18,5. Redukcja jest wyłączona.</p>';
 h+='<p class="m">BMI: '+R(c.bmi,1)+'</p></div><div class="card"><b>Makroskładniki</b>'+[['Białko (norma 0,83 g/kg)',R(c.prot)+' g'],['Tłuszcz ('+R(c.fp*100)+'% energii, zakres '+(p.pal<1.5?'20–30':'30–40')+'%)',R(c.fat)+' g'],['Węglowodany ('+R(c.cp)+'% energii, zakres 45–65%)',R(c.carb)+' g'],['Błonnik',c.fiber+' g'],['Woda z napojów i żywności',c.water+' ml']].map(x=>'<div class="r"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
 if(c.cp<45||c.cp>65)h+='<p class="w">Udział węglowodanów poza zakresem norm. Rozważ inne ustawienia.</p>';
-h+='</div><div class="card"><b>Witaminy i minerały (zalecane spożycie lub wystarczające spożycie)</b><div class="tw">'+MIC.map(m=>'<div class="r"><span>'+m[1]+'</span><b>'+R(n[m[0]],n[m[0]]<10?(n[m[0]]<2?1:1):0).replace(/,0$/,'')+' '+m[2]+'</b></div>').join('')+'</div></div>';
+h+='</div><details class="card"><summary><b>Witaminy i minerały: normy dla Ciebie</b></summary><p class="m">Zalecane lub wystarczające spożycie dla zdrowej osoby dorosłej.</p><div class="tw">'+MIC.map(m=>'<div class="r"><span>'+m[1]+'</span><b>'+R(n[m[0]],n[m[0]]<10?(n[m[0]]<2?1:1):0).replace(/,0$/,'')+' '+m[2]+'</b></div>').join('')+'</div></details>';
 $('#pr').innerHTML=h}
 let cur=[],sel=null;
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -261,22 +295,31 @@ $('#edd').onclick=()=>{const L=S.l[$('#dt').value]||[];if(edI<0||!L[edI])return;
 $('#edx').onclick=()=>$('#ed').close();$('#shx').onclick=()=>$('#sheet').close();
 ['sheet','ed'].forEach(id=>$('#'+id).addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close()}));
 $('#sheet').addEventListener('close',bcstop);
-function day(){if(!$('#dt').value)$('#dt').value=td();const d=$('#dt').value,L=S.l[d]||[],t={k:0,p:0,f:0,c:0,fi:0,m:{}};
-L.forEach(e=>{const x=e.g/100;t.k+=e.k*x;t.p+=e.p*x;t.f+=e.f*x;t.c+=e.c*x;t.fi+=e.fi*x;for(const k in e.m)t.m[k]=(t.m[k]||0)+e.m[k]*x});
+function segSync(){document.querySelectorAll('.seg').forEach(g=>{const v=$('#'+g.dataset.for).value;g.querySelectorAll('button').forEach(b=>{const on=b.dataset.v==v;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1})})}
+function segSet(sel,v){sel.value=v;sel.dispatchEvent(new Event('change'));segSync()}
+function segBuild(){document.querySelectorAll('.seg').forEach(g=>{const sel=$('#'+g.dataset.for);g.innerHTML=[...sel.options].map(o=>'<button type="button" role="radio" data-v="'+o.value+'">'+o.text+'</button>').join('');
+g.querySelectorAll('button').forEach(b=>{b.onclick=()=>segSet(sel,b.dataset.v);b.onkeydown=e=>{const k=e.key;if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(k))return;e.preventDefault();const bs=[...g.querySelectorAll('button')],i=bs.indexOf(b),n=bs[(i+(k=='ArrowRight'||k=='ArrowDown'?1:bs.length-1))%bs.length];segSet(sel,n.dataset.v);n.focus()}})});segSync()}
+let vitOpen=false;
+function day(){if(!$('#dt').value)$('#dt').value=td();const d=$('#dt').value,L=S.l[d]||[],t={k:0,p:0,f:0,c:0,fi:0,m:{}},has={};
+L.forEach(e=>{const x=e.g/100;t.k+=e.k*x;t.p+=e.p*x;t.f+=e.f*x;t.c+=e.c*x;t.fi+=e.fi*x;for(const k in e.m){t.m[k]=(t.m[k]||0)+e.m[k]*x;has[k]=1}});
 const T=S.p?calc(S.p):null,N=S.p?norms(S.p.s,S.p.a):null;
 const pb=(l,v,g)=>'<div class="bar" role="progressbar" aria-label="'+l+'" aria-valuemin="0" aria-valuemax="'+Math.round(g)+'" aria-valuenow="'+Math.round(v)+'"><i style="width:'+Math.min(100,v/g*100)+'%"></i></div>';
 const bar=(l,v,g,u)=>'<div style="margin:8px 0"><div class="r" style="border:0;padding:0"><span>'+l+'</span><span>'+R(v)+(g?' / '+R(g):'')+' '+u+'</span></div>'+(g?pb(l,v,g):'')+'</div>';
-let h='<div class="card">';
-if(T){const rem=T.kcal-t.k;h+='<div class="m">'+(rem>=0?'Pozostało':'Ponad celem')+'</div><div class="k">'+R(Math.abs(rem))+' kcal</div><div class="m">Cel '+R(T.kcal)+' − zjedzone '+R(t.k)+' = '+R(rem)+' kcal</div><div style="margin:8px 0 12px">'+pb('Energia',t.k,T.kcal)+'</div>'}
-else h+='<div class="m">Zjedzone</div><div class="k">'+R(t.k)+' kcal</div><p class="m">Uzupełnij profil, aby zobaczyć cele i pozostałe kalorie.</p><p><button class="b p" id="gop">Przejdź do profilu</button></p>';
-h+=bar('Białko',t.p,T&&T.prot,'g')+bar('Tłuszcz',t.f,T&&T.fat,'g')+bar('Węglowodany',t.c,T&&T.carb,'g')+bar('Błonnik',t.fi,T&&T.fiber,'g')+'</div>';
+let hs='<div class="card">';
+if(T){const rem=T.kcal-t.k;hs+='<div class="m">'+(rem>=0?'Pozostało':'Ponad celem')+'</div><div class="k">'+R(Math.abs(rem))+' kcal</div><div class="m">Cel '+R(T.kcal)+' − zjedzone '+R(t.k)+' = '+R(rem)+' kcal</div><div style="margin:8px 0 12px">'+pb('Energia',t.k,T.kcal)+'</div>'}
+else hs+='<div class="m">Zjedzone</div><div class="k">'+R(t.k)+' kcal</div><p class="m">Uzupełnij profil, aby zobaczyć cele i pozostałe kalorie.</p><p><button class="b p" id="gop">Przejdź do profilu</button></p>';
+hs+=bar('Białko',t.p,T&&T.prot,'g')+bar('Tłuszcz',t.f,T&&T.fat,'g')+bar('Węglowodany',t.c,T&&T.carb,'g')+bar('Błonnik',t.fi,T&&T.fiber,'g')+'</div>';
+let hm='';
 MEALS.forEach(M=>{const r=L.map((e,i)=>[e,i]).filter(x=>x[0].meal==M);
-h+='<div class="card"><div class="r" style="border:0;padding:0;align-items:center"><span><b>'+M+'</b> <span class="m">'+R(r.reduce((s,x)=>s+x[0].k*x[0].g/100,0))+' kcal</span></span><button class="b" data-add="'+M+'">+ Dodaj</button></div>';
-h+=r.map(x=>'<button class="row" data-r="'+x[1]+'" aria-label="Edytuj: '+E(x[0].n)+'"><span>'+E(x[0].n)+'<br><span class="m">'+R(x[0].g)+' g</span></span><span>'+R(x[0].k*x[0].g/100)+' kcal</span></button>').join('');
-if(!r.length){const pv=Object.keys(S.l).filter(k=>k<d&&(S.l[k]||[]).some(e=>e.meal==M)).sort().pop();h+='<p class="m">Brak wpisów.</p>'+(pv?'<button class="b" data-cp="'+M+'|'+pv+'">Kopiuj z '+ds(pv)+'</button>':'')}
-h+='</div>'});
-if(N)h+='<div class="card"><b>Witaminy i minerały</b><p class="m">Liczone tylko z produktów, które mają podane te wartości. Produkty bez takich danych nie są uwzględniane, więc wynik bywa niższy od rzeczywistego.</p>'+MIC.map(m=>{const v=t.m[m[0]]||0,g=N[m[0]];return bar(m[1],v,g,m[2]).replace(R(v)+' /',R(v,v<10?1:0)+' /')}).join('')+'</div>';
-$('#dy').innerHTML=h;
+hm+='<div class="card"><div class="r" style="border:0;padding:0;align-items:center"><span><b>'+M+'</b> <span class="m">'+R(r.reduce((s,x)=>s+x[0].k*x[0].g/100,0))+' kcal</span></span><button class="b" data-add="'+M+'">+ Dodaj</button></div>';
+hm+=r.map(x=>'<button class="row" data-r="'+x[1]+'" aria-label="Edytuj: '+E(x[0].n)+'"><span>'+E(x[0].n)+'<br><span class="m">'+R(x[0].g)+' g</span></span><span>'+R(x[0].k*x[0].g/100)+' kcal</span></button>').join('');
+if(!r.length){const pv=Object.keys(S.l).filter(k=>k<d&&(S.l[k]||[]).some(e=>e.meal==M)).sort().pop();hm+='<p class="m">Brak wpisów.</p>'+(pv?'<button class="b" data-cp="'+M+'|'+pv+'">Kopiuj z '+ds(pv)+'</button>':'')}
+hm+='</div>'});
+let hv='';
+if(N&&L.length){let cov=0,kn=0;const rows=MIC.map(m=>{const g=N[m[0]];if(!has[m[0]])return'<div class="r"><span>'+m[1]+'</span><span class="m">brak danych</span></div>';kn++;const v=t.m[m[0]];if(v>=g)cov++;return bar(m[1],v,g,m[2]).replace(R(v)+' /',R(v,v<10?1:0)+' /')}).join('');
+hv='<details class="card" id="vit"'+(vitOpen?' open':'')+'><summary><span><b>Witaminy i minerały</b><br><span class="m">Pokryte w 100% normy: '+cov+' z '+MIC.length+' · dane dla '+kn+'</span></span></summary><p class="m">Liczone tylko z produktów, które mają podane te wartości. Produkty bez takich danych nie są uwzględniane, więc wynik bywa niższy od rzeczywistego.</p>'+rows+'</details>'}
+$('#dy').innerHTML='<div class="ga-s">'+hs+'</div><div class="ga-m">'+hm+'</div><div class="ga-v">'+hv+'</div>';
+const vt=$('#vit');if(vt)vt.addEventListener('toggle',()=>{vitOpen=vt.open});
 $('#dy').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>openSheet(b.dataset.add));
 $('#dy').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openEd(+b.dataset.r));
 $('#dy').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const[M,pv]=b.dataset.cp.split('|'),src=S.l[pv].filter(e=>e.meal==M).map(e=>({...e}));S.l[d]=(S.l[d]||[]).concat(src);save();toast('Skopiowano pozycji: '+src.length+' (z '+ds(pv)+')');day()});
@@ -620,5 +663,6 @@ async function dbl(){const s=$('#dbs');try{const r=await fetch('foods.json');if(
 dbl();
 
 if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#bc').hidden=true;const l=document.querySelector('label[for=bcn]');if(l)l.textContent='Kod kreskowy'}
-prof();list();
+segBuild();prof();list();
+if(S.p)tab('d');
 </script></body></html>
