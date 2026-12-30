@@ -55,7 +55,7 @@ details{margin-top:8px}
 
 <section id="d" hidden>
 <div class="card"><label for="dt">Dzień</label><input id="dt" type="date">
-<label for="q">Szukaj produktu</label><input id="q" placeholder="np. jabłko, twaróg, chleb" autocomplete="off">
+<label for="q">Szukaj produktu</label><input id="q" placeholder="np. pierś z kurczaka, jabłko, twaróg" autocomplete="off"><div class="m" id="dbs"></div>
 <p><button class="b" id="on">Szukaj też w Open Food Facts</button> <span class="m" id="ons"></span></p>
 <p><button class="b" id="uall">Szukaj w USDA (po angielsku)</button> <span class="m" id="uas"></span></p>
 <details><summary>Klucz do bazy USDA</summary><label for="uk">Darmowy klucz API z FoodData Central. Bez niego działa limit demonstracyjny.</label><input id="uk" placeholder="DEMO_KEY"></details>
@@ -169,7 +169,7 @@ $('#pr').innerHTML=h}
 let cur=[],sel=null;
 const td=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $('#dt').value=td();$('#dt').onchange=day;
-function list(extra,only){const q=$('#q').value.trim().toLowerCase();cur=only?extra:[...(extra||[]),...S.c.map(x=>({...x,src:'własny'})),...B].filter(x=>x.src=='USDA'||x.src=='online'||!q||x.n.toLowerCase().includes(q)).slice(0,14);
+function list(extra,only){const q=$('#q').value.trim().toLowerCase();cur=only?extra:[...(extra||[]),...S.c.map(x=>({...x,src:'własny'})),...B].filter(x=>x.src=='USDA'||x.src=='online'||!q||x.n.toLowerCase().includes(q)).slice(0,8).concat(q.length>1?dbs(q):[]);
 $('#rs').innerHTML=cur.map((x,i)=>'<button class="b" data-i="'+i+'">'+E(x.n)+' <span class="m">'+R(x.k)+' kcal/100 g, '+x.src+'</span></button>').join('')||'<p class="m">Brak wyników. Dodaj produkt w zakładce Własne produkty lub użyj wyszukiwania online.</p>';
 $('#rs').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=cur[+b.dataset.i];if(enr){enr.m={...x.m};if(enr.src=='wbudowany'){S.u[enr.n]={d:x.n,m:enr.m};save()}sel=enr;enr=null;list(onl);$('#uss').textContent='Dodano z USDA: '+x.n}else{sel=x;$('#uq').value=EN[sel.n]||''}$('#sl').hidden=false;$('#sn').textContent=sel.n;$('#si').textContent='Na 100 g: '+R(sel.k)+' kcal, B '+R(sel.p,1)+' g, T '+R(sel.f,1)+' g, W '+R(sel.c,1)+' g. Witaminy i minerały: '+Object.keys(sel.m||{}).length+' z '+MIC.length+(S.u[sel.n]?' (USDA: '+S.u[sel.n].d+')':'')})}
 let onl=[];$('#q').oninput=()=>list(onl);
@@ -289,5 +289,242 @@ try{const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
 const loop=async()=>{if(my!=bct||!bcs)return;try{const c=await det.detect(v);if(c.length){const code=c[0].rawValue;bcstop();$('#bcn').value=code;bcl(code);return}}catch(e){}setTimeout(loop,250)};loop()}
 catch(e){bcstop();$('#bcs').textContent='Brak dostępu do kamery. Zezwól na kamerę w ustawieniach strony albo wpisz numer ręcznie.'}};
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+let DB=null;const DIC=[];
+`piers=breast
+udo=thigh
+udk=thigh
+skrzyd=wing
+kurczak=chicken
+kurczec=chicken
+indyk=turkey
+wolowin=beef
+cielecin=veal
+wieprzow=pork
+schab=pork
+poledwic=tenderloin
+szynk=ham
+boczek=bacon
+kielbas=sausage
+parowk=frankfurter
+mielon=ground
+jagnie=lamb
+jagniec=lamb
+baranin=lamb
+kacz=duck
+gesi=goose
+watrob=liver
+krolik=rabbit
+ryb=fish
+losos=salmon
+dorsz=cod
+tunczyk=tuna
+makrel=mackerel
+sledz=herring
+pstrag=trout
+krewet=shrimp
+sardyn=sardine
+karp=carp
+mintaj=pollock
+tilapi=tilapia
+flader=flounder
+ostryg=oyster
+kalmar=squid
+kawior=roe
+mlek=milk
+jogurt=yogurt
+kefir=kefir
+maslank=buttermilk
+smietan=cream
+masl=butter
+ser=cheese
+serek=cheese
+twarog=cottage
+mozzarel=mozzarella
+parmezan=parmesan
+feta=feta
+cheddar=cheddar
+edam=edam
+gouda=gouda
+camembert=camembert
+jajk=egg
+jaj=egg
+zoltk=yolk
+chleb=bread
+bulk=rolls|roll
+bagiet=french
+tost=toast
+pieczyw=bread
+owsian=oat
+owies=oat
+ryz=rice
+makaron=pasta|macaroni|noodles|spaghetti
+spaghetti=spaghetti
+gryczan=buckwheat
+jaglan=millet
+jeczmien=barley
+manna=semolina
+pszenn=wheat
+zytn=rye
+kuskus=couscous
+bulgur=bulgur
+quinoa=quinoa
+amarant=amaranth
+musli=granola|muesli
+maka=flour
+kukurydz=corn
+popcorn=popcorn
+ziemniak=potato
+ziemniacz=potato
+batat=sweet potato
+frytk=french fried
+chips=chips
+pomidor=tomato
+ogorek=cucumber
+ogork=cucumber
+kiszon=pickle|sauerkraut
+marchew=carrot
+brokul=broccoli
+papryk=pepper
+cebul=onion
+czosnek=garlic
+salat=lettuce
+szpinak=spinach
+kapust=cabbage|sauerkraut
+kalafior=cauliflower
+burak=beet
+seler=celery
+pietruszk=parsley
+por=leek
+dyn=pumpkin|squash
+cukini=zucchini
+baklazan=eggplant
+groszek=peas
+groch=peas
+fasol=beans
+soczewic=lentils
+ciecierzyc=chickpeas
+soj=soy
+tofu=tofu
+grzyb=mushroom
+pieczark=mushroom
+rzodkiew=radish
+szparag=asparagus
+jarmuz=kale
+rukol=arugula
+awokado=avocado
+oliw=oil, olive
+oliwk=olives
+olej=oil
+kielki=sprouts
+brukselk=brussels
+koper=dill
+bazyli=basil
+imbir=ginger
+jablk=apple
+gruszk=pear
+banan=banana
+pomarancz=orange
+cytryn=lemon
+limon=lime
+mandarynk=tangerine
+grejpfrut=grapefruit
+truskawk=strawberr
+malin=raspberr
+borowk=blueberr
+jagod=blueberr
+zurawin=cranberr
+porzeczk=currant
+agrest=gooseberr
+winogron=grape
+sliwk=plum
+wisni=cherr
+czeresn=cherr
+brzoskwin=peach
+nektaryn=nectarine
+morel=apricot
+arbuz=watermelon
+melon=melon
+kiwi=kiwi
+ananas=pineapple
+mango=mango
+figi=fig
+daktyl=dates
+rodzynk=raisin
+orzech=nut
+wlosk=walnut
+laskow=hazelnut|filbert
+migdal=almond
+nerkowc=cashew
+pistacj=pistachio
+ziemn=peanut
+arachid=peanut
+siemie=seed
+lnian=flax
+slonecznik=sunflower
+dyniow=pumpkin
+chia=chia
+sezam=sesame
+mak=poppy
+rzepak=canola|rapeseed
+margaryn=margarine
+smalec=lard
+cukier=sugar
+miod=honey
+czekolad=chocolate
+kakao=cocoa
+dzem=jam
+ciastk=cookie
+ciast=cake
+wafl=wafer
+lod=ice cream
+pizza=pizza
+hamburger=hamburger
+zup=soup
+sos=sauce
+ketchup=ketchup
+musztard=mustard
+majonez=mayonnaise
+ocet=vinegar
+sol=salt
+pieprz=pepper, black
+kaw=coffee
+herbat=tea
+sok=juice
+piwo=beer
+wino=wine
+woda=water
+cola=cola
+napoj=beverage
+surow=raw
+gotowan=cooked
+ugotowan=cooked
+smazon=fried
+pieczon=roasted|baked
+grillowan=grilled|broiled
+duszon=stewed|braised
+parowan=steamed
+suszon=dried|dehydrated
+konserw=canned
+puszk=canned
+mrozon=frozen
+wedzon=smoked
+skor=skinless
+chud=lean|low fat
+odtluszcz=nonfat|fat free
+tlust=whole
+razow=whole-wheat|whole wheat|whole grain
+pelnoziarnist=whole-grain|whole grain|whole-wheat`.split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0)DIC.push([l.slice(0,i),l.slice(i+1).split('|').filter(Boolean)])});
+DIC.sort((a,b)=>b[0].length-a[0].length);
+const STOP=new Set(['z','ze','w','na','i','do','po','bez','oraz','a','o','od','dla']);
+const nz=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function dbs(q){if(!DB||!DB.length)return[];const T=nz(q).split(/[^a-z0-9%]+/).filter(t=>t&&!STOP.has(t));if(!T.length)return[];
+const G=[],K=[];T.forEach(t=>{const d=DIC.find(x=>t.startsWith(x[0])&&t.length<=x[0].length+(x[0].length<=3?2:4));if(d){if(d[1].length)G.push(d[1])}else{G.push([t]);K.push(G.length-1)}});
+if(!G.length)return[];const run=g=>DB.filter(f=>g.every(a=>a.some(w=>f.l.includes(w))));
+let r=run(G);if(!r.length&&K.length&&G.length>K.length)r=run(G.filter((_,i)=>!K.includes(i)));
+const f0=G[0][0],hs=T.some(t=>/^(surow|gotow|ugotow|smazon|pieczon|grill|duszon|parowan|suszon|konserw|puszk|mrozon|wedzon)/.test(t));
+return r.map(f=>{const w=f.l.split(/[ ,()]+/).slice(0,3);return{f,s:f.l.length-(f.l.startsWith(f0)?40:0)-(w.some(x=>x==f0||x==f0+'s'||x==f0+'es')?30:0)-(!hs&&f.l.includes('raw')?8:0)}}).sort((a,b)=>a.s-b.s).slice(0,12).map(o=>({n:o.f.n,k:o.f.k,p:o.f.p,f:o.f.f,c:o.f.c,fi:o.f.fi,m:o.f.m,src:'baza USDA'}))}
+async function dbl(){const s=$('#dbs');try{const r=await fetch('foods.json');if(!r.ok)throw 0;DB=(await r.json()).map(a=>({n:a[0],k:a[1],p:a[2],f:a[3],c:a[4],fi:a[5],m:a[6]||{},l:a[0].toLowerCase()}));s.textContent='Baza: '+DB.length+' produktów USDA. Szukaj po polsku lub angielsku.';list(onl)}catch(e){DB=[];s.textContent='Duża baza produktów działa po wgraniu pliku foods.json na własny hosting.'}}
+dbl();
+
 prof();list();
 </script></body></html>
