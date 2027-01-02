@@ -452,7 +452,8 @@ sel=x;enr=null;showQ();$('#sn').textContent=x.n;$('#si').textContent='Na 100 g: 
 catch(e){$('#bcs').textContent='Błąd połączenia z Open Food Facts. To działa tylko na własnym hostingu.'}}
 $('#bcg').onclick=()=>bcl($('#bcn').value);
 $('#bcx').onclick=bcstop;
-$('#bc').onclick=async()=>{if(!('BarcodeDetector' in window)){$('#bcs').textContent='Ta przeglądarka nie obsługuje skanowania. Wpisz numer kodu ręcznie albo użyj Chrome na Androidzie.';return}
+$('#bc').onclick=async()=>{if(!('BarcodeDetector' in window)){$('#bcs').textContent='Ta przeglądarka lub telefon nie obsługuje skanowania kodów (brak BarcodeDetector'+(window.isSecureContext?'':', strona nie jest w HTTPS')+'). Wpisz numer kodu ręcznie w „Więcej źródeł”.';return}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#bcs').textContent='Brak dostępu do API kamery w tej przeglądarce. Wpisz numer kodu ręcznie.';return}
 try{const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});bcs=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#bcv');v.srcObject=bcs;await v.play();$('#bcp').hidden=false;$('#bcs').textContent='Skieruj kamerę na kod.';const my=++bct;
 const loop=async()=>{if(my!=bct||!bcs)return;try{const c=await det.detect(v);if(c.length){const code=c[0].rawValue;bcstop();$('#bcn').value=code;bcl(code);return}}catch(e){}setTimeout(loop,250)};loop()}
 catch(e){bcstop();$('#bcs').textContent='Brak dostępu do kamery. Zezwól na kamerę w ustawieniach strony albo wpisz numer ręcznie.'}};
@@ -694,7 +695,7 @@ return r.map(f=>{const w=f.l.split(/[ ,()]+/).slice(0,3);return{f,s:f.l.length-(
 async function dbl(){const s=$('#dbs');try{const r=await fetch('foods.json');if(!r.ok)throw 0;DB=(await r.json()).map(a=>({n:a[0],k:a[1],p:a[2],f:a[3],c:a[4],fi:a[5],m:a[6]||{},l:a[0].toLowerCase()}));s.textContent='Baza: '+DB.length+' produktów USDA. Szukaj po polsku lub angielsku.';list(onl)}catch(e){DB=[];s.textContent='Duża baza produktów działa po wgraniu pliku foods.json na własny hosting.'}}
 dbl();
 
-if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#bc').hidden=true;const l=document.querySelector('label[for=bcn]');if(l)l.textContent='Kod kreskowy'}
+/* przycisk skanera zawsze widoczny; przy braku obsługi pokażemy powód po kliknięciu */
 let UI={pal:'mint',mode:'auto'};try{UI=Object.assign(UI,JSON.parse(localStorage.getItem('kc_ui')||'{}'))}catch(e){}
 function applyUI(sv){const r=document.documentElement,d=UI.mode=='dark'||(UI.mode=='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.pal=UI.pal;r.dataset.mode=d?'dark':'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--bg').trim();if(sv){try{localStorage.setItem('kc_ui',JSON.stringify(UI))}catch(e){}}}
 $('#uipal').value=UI.pal;$('#uimode').value=UI.mode;
