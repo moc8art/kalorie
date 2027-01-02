@@ -121,7 +121,7 @@ nav .b:focus-visible{outline-offset:1px}
 .ga-s{grid-area:s}.ga-m{grid-area:m}.ga-v{grid-area:v}
 }
 </style></head><body><div class="app"><header class="side"><h1>Kalorie i normy żywienia</h1>
-<nav aria-label="Główna nawigacja"><button class="b on" data-t="p" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Profil</span></button><button class="b" data-t="d"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Dziennik</span></button><button class="b" data-t="wg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Waga</span></button><button class="b" data-t="c"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span>Produkty</span></button></nav></header>
+<nav aria-label="Główna nawigacja"><button class="b on" data-t="p" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Profil</span></button><button class="b" data-t="d"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Dziennik</span></button><button class="b" data-t="sc"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6"/></svg><span>Skaner</span></button><button class="b" data-t="wg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Waga</span></button><button class="b" data-t="c"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span>Produkty</span></button></nav></header>
 <main>
 
 <section id="p">
@@ -157,6 +157,14 @@ nav .b:focus-visible{outline-offset:1px}
 <div id="cl"></div>
 </section>
 
+<section id="sc" hidden>
+<div class="card"><b>Szybki skaner produktu</b><p class="m" style="margin:4px 0 10px">Zeskanuj kod kreskowy w sklepie i sprawdź makro oraz mikroskładniki.</p>
+<button class="b p" id="scb" style="width:100%">Skanuj kod kreskowy</button>
+<div id="scp" hidden><video id="scv" playsinline muted style="width:100%;border-radius:12px;background:#000;margin-top:10px"></video><p><button class="b" id="scx">Zamknij kamerę</button></p></div>
+<div class="g" style="margin-top:6px"><div><label for="scn">Lub wpisz kod</label><input id="scn" inputmode="numeric" placeholder="np. 5900000000000"></div><div><label>&nbsp;</label><button class="b" id="scg">Szukaj kodu</button></div></div>
+<div class="m" id="scs" role="status"></div></div>
+<div id="scr"></div><div id="sch"></div>
+</section>
 <section id="wg" hidden>
 <div class="card wf"><div class="g"><div><label for="wd">Dzień</label><input id="wd" type="date"></div><div><label for="wv">Masa ciała (kg)</label><input id="wv" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div></div>
 <label class="m" style="display:flex;gap:8px;align-items:center"><input id="wp" type="checkbox" style="width:auto"> Ustaw jako aktualną masę w profilu</label>
@@ -203,7 +211,7 @@ nav .b:focus-visible{outline-offset:1px}
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const R=(x,d=0)=>(+x).toFixed(d).replace('.',',');
-let S={p:null,c:[],l:{}};
+let S={p:null,c:[],l:{},sc:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('kc2')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('kc2',JSON.stringify(S))}catch(e){}};
 const MIC=[['A','Witamina A','µg','vitamin-a'],['D','Witamina D','µg','vitamin-d'],['E','Witamina E','mg','vitamin-e'],['K','Witamina K','µg','vitamin-k'],['C','Witamina C','mg','vitamin-c'],['B1','Tiamina (B1)','mg','vitamin-b1'],['B2','Ryboflawina (B2)','mg','vitamin-b2'],['PP','Niacyna','mg','vitamin-pp'],['B5','Kwas pantotenowy','mg','pantothenic-acid'],['B6','Witamina B6','mg','vitamin-b6'],['B7','Biotyna','µg','biotin'],['FOL','Foliany','µg','vitamin-b9'],['B12','Witamina B12','µg','vitamin-b12'],['Ca','Wapń','mg','calcium'],['P','Fosfor','mg','phosphorus'],['Mg','Magnez','mg','magnesium'],['Fe','Żelazo','mg','iron'],['Zn','Cynk','mg','zinc'],['Cu','Miedź','mg','copper'],['I','Jod','µg','iodine'],['Se','Selen','µg','selenium'],['Mn','Mangan','mg','manganese'],['Kp','Potas','mg','potassium'],['Na','Sód','mg','sodium']];
@@ -257,7 +265,7 @@ Masło orzechowe;600;25;50;20;6
 Cukier;400;0;0;100;0
 Miód;304;0.3;0;82;0.2
 Czekolada mleczna;535;7.6;30;59;3.4`.split('\n').map(l=>{const[n,k,p,f,c,fi]=l.split(';');return{n,k:+k,p:+p,f:+f,c:+c,fi:+fi,m:{},src:'wbudowany'}});
-const tab=t=>{['p','d','c','wg'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>{const on=b.dataset.t==t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(t=='d')day();if(t=='c')cust();if(t=='wg')wt();bcstop()};
+const tab=t=>{['p','d','c','wg','sc'].forEach(i=>{$('#'+i).hidden=i!=t});document.querySelectorAll('nav .b').forEach(b=>{const on=b.dataset.t==t;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(t=='d')day();if(t=='c')cust();if(t=='wg')wt();if(t=='sc')scv();bcstop()};
 document.querySelectorAll('nav .b').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('#goal').onchange=()=>{$('#dw').hidden=$('#goal').value!='red'};
 function prof(){const p=S.p;if(!p)return;$('#s').value=p.s;$('#a').value=p.a;$('#w').value=p.w;$('#h').value=p.h;$('#pal').value=p.pal;$('#goal').value=p.goal;$('#def').value=p.def;$('#dw').hidden=p.goal!='red';segSync();show()}
@@ -440,10 +448,11 @@ $('#wc').innerHTML=h;$('#wc').querySelectorAll('[data-w]').forEach(b=>b.onclick=
 $('#wa').onclick=()=>{const d=$('#wd').value,v=+$('#wv').value;if(!d||!(v>=30&&v<=300))return;S.w=S.w.filter(x=>x.d!=d);S.w.push({d,w:v});if($('#wp').checked&&S.p){S.p.w=v;$('#w').value=v;show()}save();$('#wv').value='';wt()};
 $('#ex').onclick=()=>{try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kalorie-kopia-'+td()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#bks').textContent='Pobrano plik kopii.'}catch(e){$('#bks').textContent='Nie udało się pobrać pliku.'}};
 $('#im').onclick=()=>$('#imf').click();
-$('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d!='object'||!('l' in d||'p' in d||'w' in d||'c' in d))throw 0;if(!confirm('Wczytanie kopii zastąpi dane w tej przeglądarce. Kontynuować?'))return;S={p:d.p&&typeof d.p=='object'?d.p:null,c:Array.isArray(d.c)?d.c:[],l:d.l&&typeof d.l=='object'?d.l:{},w:(Array.isArray(d.w)?d.w:[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&+x.w>0).map(x=>({d:x.d,w:+x.w})),u:d.u&&typeof d.u=='object'?d.u:{},g:d.g&&typeof d.g=='object'?d.g:{}};save();location.reload()}catch(x){$('#bks').textContent='To nie jest poprawny plik kopii.'}};r.readAsText(f);e.target.value=''};
+$('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d!='object'||!('l' in d||'p' in d||'w' in d||'c' in d))throw 0;if(!confirm('Wczytanie kopii zastąpi dane w tej przeglądarce. Kontynuować?'))return;S={p:d.p&&typeof d.p=='object'?d.p:null,c:Array.isArray(d.c)?d.c:[],l:d.l&&typeof d.l=='object'?d.l:{},w:(Array.isArray(d.w)?d.w:[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&+x.w>0).map(x=>({d:x.d,w:+x.w})),sc:Array.isArray(d.sc)?d.sc:[],u:d.u&&typeof d.u=='object'?d.u:{},g:d.g&&typeof d.g=='object'?d.g:{}};save();location.reload()}catch(x){$('#bks').textContent='To nie jest poprawny plik kopii.'}};r.readAsText(f);e.target.value=''};
 let bcs=null,bct=0;
-function bcstop(){bct=0;if(bcs){bcs.getTracks().forEach(t=>t.stop());bcs=null}$('#bcp').hidden=true}
+function bcstop(){bct=0;if(bcs){bcs.getTracks().forEach(t=>t.stop());bcs=null}$('#bcp').hidden=true;$('#scp').hidden=true}
 function offf(p){const n=p.nutriments||{},k=n['energy-kcal_100g']??(n['energy_100g']!=null?n['energy_100g']/4.184:null);if(!p.product_name||k==null)return null;const m={};MIC.forEach(x=>{const v=n[x[3]+'_100g'];if(v!=null&&v>0)m[x[0]]=v*(x[2]=='mg'?1e3:1e6)});return{n:p.product_name+(p.brands?' ('+p.brands.split(',')[0]+')':''),k:+k,p:+n.proteins_100g||0,f:+n.fat_100g||0,c:+n.carbohydrates_100g||0,fi:+n.fiber_100g||0,m,src:'online'}}
+async function bcfind(code){const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,nutriments');const j=await r.json();return j.status==1&&j.product?offf(j.product):null}
 async function bcl(code){code=String(code).replace(/\D/g,'');if(code.length<8){$('#bcs').textContent='Podaj kod o długości co najmniej 8 cyfr.';return}
 $('#bcs').textContent='Szukam kodu '+code+'...';
 try{const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,nutriments');const j=await r.json();const x=j.status==1&&j.product?offf(j.product):null;
@@ -457,6 +466,39 @@ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#bcs').text
 try{const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});bcs=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#bcv');v.srcObject=bcs;await v.play();$('#bcp').hidden=false;$('#bcs').textContent='Skieruj kamerę na kod.';const my=++bct;
 const loop=async()=>{if(my!=bct||!bcs)return;try{const c=await det.detect(v);if(c.length){const code=c[0].rawValue;bcstop();$('#bcn').value=code;bcl(code);return}}catch(e){}setTimeout(loop,250)};loop()}
 catch(e){bcstop();$('#bcs').textContent='Brak dostępu do kamery. Zezwól na kamerę w ustawieniach strony albo wpisz numer ręcznie.'}};
+
+/* ===== szybki skaner (zakładka Skaner) ===== */
+let scx=null;
+function scm(x,g){const f=g/100,N=S.p?norms(S.p.s,S.p.a):null;
+let h='<div class="card"><div class="k">'+R(x.k*f)+' kcal</div>';
+const mac=(l,v,u)=>'<div class="r"><span>'+l+'</span><span>'+R(v*f,1)+' '+u+'</span></div>';
+h+=mac('Białko',x.p,'g')+mac('Tłuszcz',x.f,'g')+mac('Węglowodany',x.c,'g')+mac('Błonnik',x.fi,'g');
+if(S.p){const T=calc(S.p);h+='<p class="m">To '+Math.round(x.k*f/T.kcal*100)+'% Twojego dziennego celu ('+R(T.kcal)+' kcal).</p>'}
+h+='<p><button class="b p" id="scadd">Dodaj do dziennika</button></p></div>';
+const has=MIC.filter(m=>x.m&&x.m[m[0]]!=null);
+h+='<details class="card" open><summary><span><b>Witaminy i minerały</b><br><span class="m">Dane dla '+has.length+' z '+MIC.length+' składników'+(N?' · % dziennej normy':'')+'</span></span></summary>';
+h+=MIC.map(m=>{const v=x.m&&x.m[m[0]];if(v==null)return'<div class="r"><span>'+m[1]+'</span><span class="m">brak danych</span></div>';
+const pc=N&&N[m[0]]?' · '+Math.round(v*f/N[m[0]]*100)+'%':'';return'<div class="r"><span>'+m[1]+'</span><span>'+R(v*f,v*f<10?1:0)+' '+m[2]+pc+'</span></div>'}).join('');
+if(!has.length)h+='<p class="m">W bazie nie ma witamin i minerałów dla tego produktu.</p>';
+return h+'</details>'}
+function scshow(x){scx=x;$('#scr').innerHTML='<div class="card"><b>'+E(x.n)+'</b><div class="m">Źródło: Open Food Facts</div><label for="scg2">Porcja (g)</label><input id="scg2" type="number" inputmode="decimal" min="1" max="5000" value="100"></div><div id="scd"></div>';
+const draw=()=>{const g=+$('#scg2').value;$('#scd').innerHTML=scm(x,g>0?g:100);$('#scadd').onclick=()=>{if(!$('#dt').value)$('#dt').value=td();openSheet('Przekąski');sel=x;enr=null;showQ(1);$('#gr').value=g>0?g:100;sinfo();$('#uq').value='';qpv()}};
+$('#scg2').oninput=draw;draw();scv()}
+function scv(){const L=S.sc||[];$('#sch').innerHTML=L.length?'<div class="card"><b>Ostatnio skanowane</b>'+L.map((x,i)=>'<button class="row" data-sc="'+i+'" aria-label="Pokaż: '+E(x.n)+'"><span>'+E(x.n)+'</span><span>'+R(x.k)+' kcal</span></button>').join('')+'</div>':'';
+$('#sch').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{scshow(S.sc[+b.dataset.sc]);$('#scr').scrollIntoView({behavior:'smooth',block:'start'})})}
+async function scl(code){code=String(code).replace(/\D/g,'');if(code.length<8){$('#scs').textContent='Podaj kod o długości co najmniej 8 cyfr.';return}
+$('#scs').textContent='Szukam kodu '+code+'...';
+try{const x=await bcfind(code);if(!x){$('#scs').textContent='Nie znaleziono produktu o kodzie '+code+' albo brak w bazie wartości odżywczych.';return}
+$('#scs').textContent='Znaleziono: '+x.n;S.sc=[x].concat((S.sc||[]).filter(y=>y.n!=x.n)).slice(0,10);save();scshow(x);$('#scr').scrollIntoView({behavior:'smooth',block:'start'})}
+catch(e){$('#scs').textContent='Błąd połączenia z Open Food Facts. Sprawdź internet (działa tylko online).'}}
+$('#scg').onclick=()=>scl($('#scn').value);
+$('#scn').addEventListener('keydown',e=>{if(e.key=='Enter')scl($('#scn').value)});
+$('#scx').onclick=bcstop;
+$('#scb').onclick=async()=>{if(!('BarcodeDetector' in window)){$('#scs').textContent='Ta przeglądarka lub telefon nie obsługuje skanowania kodów (brak BarcodeDetector'+(window.isSecureContext?'':', strona nie jest w HTTPS')+'). Wpisz numer kodu ręcznie.';return}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#scs').textContent='Brak dostępu do API kamery. Wpisz numer kodu ręcznie.';return}
+try{bcstop();const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});bcs=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#scv');v.srcObject=bcs;await v.play();$('#scp').hidden=false;$('#scs').textContent='Skieruj kamerę na kod.';const my=++bct;
+const loop=async()=>{if(my!=bct||!bcs)return;try{const c=await det.detect(v);if(c.length){const code=c[0].rawValue;bcstop();$('#scn').value=code;scl(code);return}}catch(e){}setTimeout(loop,250)};loop()}
+catch(e){bcstop();$('#scs').textContent='Brak dostępu do kamery. Zezwól na kamerę w ustawieniach strony albo wpisz numer ręcznie.'}};
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 let DB=null;const DIC=[];
 `piers=breast
